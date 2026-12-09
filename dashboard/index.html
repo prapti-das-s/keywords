@@ -40,6 +40,22 @@
   .num{color:var(--muted);font-variant-numeric:tabular-nums}
   .src{color:var(--muted);font-size:12.5px}
   .empty{color:var(--muted);padding:40px 0;text-align:center}
+  .tick{width:38px;padding-right:0}
+  .tick input{width:17px;height:17px;accent-color:#3b82f6;cursor:pointer;margin:0}
+  .tickhead{width:38px}
+  .connect{position:fixed;inset:0;background:rgba(8,10,14,.72);display:flex;align-items:center;
+    justify-content:center;padding:20px;z-index:20}
+  .connect-in{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;
+    max-width:420px;width:100%}
+  .connect-in b{font-size:15px}
+  .connect-in p{color:var(--muted);font-size:13px;margin:8px 0 14px;line-height:1.45}
+  .connect-in input{width:100%;background:#0f1115;border:1px solid var(--line);color:var(--text);
+    border-radius:9px;padding:11px 13px;font-size:13.5px;outline:none}
+  .connect-in input:focus{border-color:#3d4557}
+  .connect-actions{display:flex;gap:10px;margin-top:14px}
+  .connect-actions button{flex:1;background:#2563eb;border:0;color:#fff;border-radius:9px;
+    padding:11px;font-size:14px;font-weight:600;cursor:pointer}
+  .connect-actions button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e2330;
     border:1px solid var(--line);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;
     transition:opacity .2s;pointer-events:none}
@@ -65,6 +81,7 @@
   <table>
     <thead>
       <tr>
+        <th class="tickhead"></th>
         <th data-s="keyword">Keyword</th>
         <th data-s="status">Status</th>
         <th data-s="score">Score</th>
@@ -79,6 +96,18 @@
   <div class="empty" id="empty" hidden>Nothing matches.</div>
 </main>
 
+<div class="connect" id="connect" hidden>
+  <div class="connect-in">
+    <b>Connect GitHub to save changes</b>
+    <p>Paste a token with write access to this repo. It is stored only in this browser and sent only to GitHub.</p>
+    <input type="password" id="tok" placeholder="github_pat_..." autocomplete="off">
+    <div class="connect-actions">
+      <button id="tok-save">Save</button>
+      <button id="tok-cancel" class="ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <footer>
   Reads <code>keywords.csv</code> from the repo. To change a status, edit that file on github.com
   (pencil icon) and this page picks it up on the next load.
@@ -89,6 +118,8 @@
 <script>
 const RAW = "https://raw.githubusercontent.com/prapti-das-s/keywords/main/keywords.csv";
 const state = { rows: [], filter: "all", q: "", sort: "date_added", dir: -1 };
+
+function token(){ return localStorage.getItem("gh_token") || ""; }
 
 function parseCSV(text){
   const out = []; let row = [], field = "", inQ = false;
@@ -130,8 +161,7 @@ async function load(){
   }
   if (!text){ document.getElementById("meta").textContent = "Could not load keywords.csv"; return; }
   state.rows = parseCSV(text);
-  count();
-  render();
+  count(); render();
 }
 
 function count(){
@@ -140,8 +170,9 @@ function count(){
   ["all","New","Used","Recycled"].forEach(k => {
     const el = document.getElementById("c-" + k); if (el) el.textContent = c[k];
   });
+  const uses = state.rows.reduce((a, r) => a + r.times_used, 0);
   document.getElementById("meta").textContent =
-    state.rows.length + " keywords · updated " +
+    state.rows.length + " keywords · " + uses + " uses logged · updated " +
     new Date().toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"});
 }
 
@@ -163,11 +194,18 @@ function esc(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
 function render(){
   const rows = visible();
   const tb = document.getElementById("rows");
   tb.innerHTML = rows.map(r => `
     <tr>
+      <td class="tick"><input type="checkbox" class="use" data-k="${esc(r.keyword)}" ${r.status === "Used" ? "checked" : ""}></td>
       <td><span class="kw" data-k="${esc(r.keyword)}">${esc(r.keyword)}</span></td>
       <td><span class="st ${esc(r.status)}">${esc(r.status)}</span></td>
       <td class="num">${r.score}</td>
@@ -177,17 +215,64 @@ function render(){
       <td class="num">${r.times_recycled || ""}</td>
     </tr>`).join("");
   document.getElementById("empty").hidden = rows.length > 0;
+
   tb.querySelectorAll(".kw").forEach(el => {
-    el.onclick = () => {
-      navigator.clipboard.writeText(el.dataset.k).then(() => {
-        const t = document.getElementById("toast");
-        t.textContent = "Copied: " + el.dataset.k;
-        t.classList.add("show");
-        setTimeout(() => t.classList.remove("show"), 1400);
-      });
-    };
+    el.onclick = () => navigator.clipboard.writeText(el.dataset.k).then(() => toast("Copied: " + el.dataset.k));
+  });
+  tb.querySelectorAll(".use").forEach(el => {
+    el.onchange = () => toggle(el.dataset.k, el);
   });
 }
+
+async function toggle(keyword, box){
+  const want = box.checked ? "Used" : "New";
+  const row = state.rows.find(r => r.keyword === keyword);
+  const before = row ? { status: row.status, times_used: row.times_used, date_used: row.date_used } : null;
+  if (row){
+    row.status = want;
+    if (want === "Used"){ row.times_used += 1; row.date_used = new Date().toISOString().slice(0,10); }
+  }
+  count(); render();
+
+  try {
+    const res = await fetch("/api/mark", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-github-token": token() },
+      body: JSON.stringify({ keyword, status: want }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok){
+      toast(want === "Used" ? "Marked used · " + data.row.times_used + " total" : "Reopened");
+      if (row){ row.times_used = Number(data.row.times_used) || row.times_used; row.date_used = data.row.date_used || row.date_used; }
+      count(); render();
+      return;
+    }
+    if (res.status === 401 || data.error === "no_token"){ openConnect(); }
+    else toast("Could not save: " + (data.error || res.status));
+  } catch (e) {
+    toast("Could not save: network");
+  }
+  if (row && before){ Object.assign(row, before); }
+  count(); render();
+}
+
+function openConnect(){
+  document.getElementById("connect").hidden = false;
+  document.getElementById("tok").focus();
+  toast("Add a GitHub token to save changes");
+}
+
+document.getElementById("tok-save").onclick = () => {
+  const v = document.getElementById("tok").value.trim();
+  if (!v) return;
+  localStorage.setItem("gh_token", v);
+  document.getElementById("tok").value = "";
+  document.getElementById("connect").hidden = true;
+  toast("Token saved in this browser");
+};
+document.getElementById("tok-cancel").onclick = () => {
+  document.getElementById("connect").hidden = true;
+};
 
 document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
 document.querySelectorAll(".pill").forEach(p => {
