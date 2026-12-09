@@ -1,0 +1,39 @@
+name: Ditto keyword miner
+
+on:
+  schedule:
+    - cron: "30 2 * * *"      # 08:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keyword-miner
+  cancel-in-progress: false
+
+jobs:
+  mine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Mine keywords
+        run: python src/main.py run
+
+      - name: Commit the updated list
+        run: |
+          git config user.name "ditto-keyword-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add keywords.csv runs_log.csv data/seen_urls.json
+          if git diff --cached --quiet; then
+            echo "No changes today."
+            exit 0
+          fi
+          git commit -m "keywords: daily run $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash
+          git push
