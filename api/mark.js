@@ -2,7 +2,7 @@
 // Token comes from the GITHUB_TOKEN env var if set, otherwise from the x-github-token header
 // that the dashboard sends from the browser's localStorage.
 
-const OWNER = process.env.GH_OWNER || "prapti-das-s";
+const OWNER = process.env.GH_OWNER || "praptidas-boop";
 const REPO = process.env.GH_REPO || "keywords";
 const PATH = process.env.GH_PATH || "keywords.csv";
 const BRANCH = process.env.GH_BRANCH || "main";

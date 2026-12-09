@@ -91,11 +91,14 @@ Run workflow**. It needs no secrets, because it uses the repo's built-in write p
 
 ## The dashboard
 
-`dashboard/index.html` shows `keywords.csv` as a searchable, sortable table with status colours.
-Deploy it free on Vercel: **Add New > Project > import this repo > Root Directory = `dashboard`**.
+`index.html` shows `keywords.csv` as a searchable, sortable table with status colours.
+Deploy it free on Vercel: **Add New > Project > import this repo > Root Directory = leave it blank**.
 It reads the CSV straight from the repo, so it updates by itself after each daily run. The tick boxes
 write back through `api/mark.js`, a small serverless function that needs one GitHub token: either
 `GITHUB_TOKEN` in Vercel's environment variables, or one pasted into the page (kept in that browser only).
+
+Keep the Root Directory blank. If it is set to a subfolder, `/api/mark` stops resolving and the tick
+boxes fail with a 404.
 
 Because this repo is public, the dashboard is public too. If you want it private, make the repo private
 and open the CSV on github.com instead.
