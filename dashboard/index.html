@@ -269,7 +269,7 @@ async function saveToGitHub(keyword, want){
   };
 
   const got = await fetch(api + "?ref=" + BRANCH + "&t=" + Date.now(), { headers, cache: "no-store" });
-  if (got.status === 401) throw { code: "no_token" };
+  if (got.status === 401) throw { code: "bad_token" };
   if (got.status === 403) throw { code: "forbidden" };
   if (!got.ok) throw { code: "read", status: got.status };
   const meta = await got.json();
@@ -297,7 +297,8 @@ async function saveToGitHub(keyword, want){
       branch: BRANCH,
     }),
   });
-  if (put.status === 401 || put.status === 403) throw { code: "no_token" };
+  if (put.status === 401) throw { code: "bad_token" };
+  if (put.status === 403) throw { code: "forbidden" };
   if (!put.ok){
     const d = await put.text().catch(() => "");
     throw { code: "write", status: put.status, detail: d.slice(0, 140) };
@@ -327,8 +328,9 @@ async function toggle(keyword, box){
     count(); render();
     return;
   } catch (e) {
-    if (e && e.code === "no_token"){ openConnect(); }
-    else if (e && e.code === "forbidden"){ toast("That token can't write to the repo"); }
+    if (e && e.code === "no_token"){ openConnect("Add a GitHub token to save changes"); }
+    else if (e && e.code === "bad_token"){ openConnect("GitHub rejected that token - it may be revoked or expired"); }
+    else if (e && e.code === "forbidden"){ toast("That token can't write to this repo"); }
     else if (e && e.code === "missing"){ toast("Keyword not found in the CSV"); }
     else { toast("Could not save \u00b7 " + ((e && (e.status || e.code)) || "network")); }
   } finally {
@@ -338,15 +340,15 @@ async function toggle(keyword, box){
   count(); render();
 }
 
-function openConnect(){
+function openConnect(reason){
   document.getElementById("connect").hidden = false;
   document.getElementById("tok").focus();
-  toast("Add a GitHub token to save changes");
+  toast(reason || "Add a GitHub token to save changes");
 }
 
 document.getElementById("tok-save").onclick = () => {
   const v = document.getElementById("tok").value.trim();
-  if (!v) return;
+  if (!v){ toast("Paste the token into the box first"); document.getElementById("tok").focus(); return; }
   localStorage.setItem("gh_token", v);
   document.getElementById("tok").value = "";
   document.getElementById("connect").hidden = true;
