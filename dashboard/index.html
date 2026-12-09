@@ -127,7 +127,8 @@
 const RAW = "https://raw.githubusercontent.com/praptidas-boop/keywords/main/keywords.csv";
 const state = { rows: [], filter: "all", q: "", sort: "date_added", dir: -1 };
 
-function token(){ return localStorage.getItem("gh_token") || ""; }
+let SESSION_TOKEN = "";
+function token(){ return SESSION_TOKEN || localStorage.getItem("gh_token") || ""; }
 
 function parseCSV(text){
   const out = []; let row = [], field = "", inQ = false;
@@ -281,6 +282,7 @@ function b64dec(b64){
 }
 
 let saving = false;
+let lastFailed = null;
 
 async function saveToGitHub(keyword, want){
   const t = token();
@@ -334,9 +336,9 @@ async function saveToGitHub(keyword, want){
   return row;
 }
 
-async function toggle(keyword, box){
-  if (saving){ box.checked = !box.checked; return; }
-  const want = box.checked ? "Used" : "New";
+async function toggle(keyword, box, forcedWant){
+  if (saving){ if (box) box.checked = !box.checked; return; }
+  const want = forcedWant || (box && box.checked ? "Used" : "New");
   const row = state.rows.find(r => r.keyword === keyword);
   const before = row ? { status: row.status, times_used: row.times_used, date_used: row.date_used } : null;
   if (row){
@@ -348,6 +350,7 @@ async function toggle(keyword, box){
   saving = true;
   try {
     const saved = await saveToGitHub(keyword, want);
+    lastFailed = null;
     clearErr();
     toast(want === "Used" ? "Marked used \u00b7 " + saved.times_used + " total" : "Reopened");
     if (row){
@@ -358,6 +361,7 @@ async function toggle(keyword, box){
     return;
   } catch (e) {
     const c = (e && e.code) || "unknown";
+    lastFailed = { keyword: keyword, want: want };
     if (c === "no_token"){ openConnect("Add a GitHub token to save changes"); }
     else if (c === "bad_token"){ openConnect("GitHub rejected that token - it may be revoked or expired"); }
     showErr(failText(c, e));
@@ -387,7 +391,9 @@ async function verifyToken(t){
 
 function openConnect(reason){
   const m = document.getElementById("tokmsg");
-  if (m) { m.className = "tokmsg"; m.textContent = ""; }
+  const t = token();
+  const note = t ? "A token is stored here (" + t.length + " characters)." : "No token is stored in this browser.";
+  if (m) { m.className = "tokmsg bad"; m.textContent = (reason || "Add a GitHub token to save changes") + " " + note; }
   document.getElementById("connect").hidden = false;
   document.getElementById("tok").focus();
   toast(reason || "Add a GitHub token to save changes");
@@ -401,11 +407,17 @@ document.getElementById("tok-save").onclick = async () => {
   say("", "Checking the token with GitHub\u2026");
   const r = await verifyToken(v);
   if (!r.ok){ say("bad", r.reason); return; }
-  localStorage.setItem("gh_token", v);
+  SESSION_TOKEN = v;
+  try { localStorage.setItem("gh_token", v); } catch (err) {}
   document.getElementById("tok").value = "";
   document.getElementById("connect").hidden = true;
   clearErr();
   toast("Signed in as " + r.login + " \u00b7 can write");
+  if (lastFailed){
+    const f = lastFailed;
+    lastFailed = null;
+    setTimeout(() => toggle(f.keyword, null, f.want), 80);
+  }
 };
 document.getElementById("tok-cancel").onclick = () => {
   document.getElementById("connect").hidden = true;
