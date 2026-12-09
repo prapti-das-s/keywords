@@ -13,6 +13,8 @@ Finds long-tail keywords for backlink prospecting at [joinditto.in](https://join
    ("term insurance", "health insurance"), brand phrases ("ditto for health insurance"), boilerplate
    ("frequently asked questions") and half-sentence fragments are thrown out.
 3. Expands the strongest topics through Google autocomplete, so every keyword has real search demand.
+   The question pattern rotates by day (how / for family / in india / a-z / ...), so each run digs a
+   different part of the long tail instead of re-finding yesterday's list.
 4. Checks Google News RSS for pages that mention Ditto and mines the phrases those pages use.
 5. Scores everything, adds the winners to the bottom of `keywords.csv`, and writes a line to `runs_log.csv`.
 
