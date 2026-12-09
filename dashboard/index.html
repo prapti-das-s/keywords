@@ -216,6 +216,7 @@ function failText(c, e){
   if (c === "missing") return "<b>Keyword not found in keywords.csv.</b> Reload the page and try again.";
   if (c === "read") return "<b>Could not read the CSV.</b> GitHub returned " + (e.status || "?") + "." + d;
   if (c === "write") return "<b>GitHub refused the save.</b> Status " + (e.status || "?") + "." + d;
+  if (c === "network") return "<b>The page could not reach the site.</b> " + esc(String((e && e.detail) || "")) + " Check your connection and try again.";
   if (c === "bad_token") return "<b>GitHub rejected the token.</b> It may be revoked, expired, or lack Contents: read and write on praptidas-boop/keywords.";
   return "<b>Could not save.</b> " + esc(String((e && (e.message || e.status || e.code)) || "network error")) + d;
 }
@@ -284,56 +285,35 @@ function b64dec(b64){
 let saving = false;
 let lastFailed = null;
 
-async function saveToGitHub(keyword, want){
+async function postJSON(body){
   const t = token();
   if (!t) throw { code: "no_token" };
-
-  const api = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/keywords.csv";
-  const headers = {
-    "Authorization": "Bearer " + t,
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
-
-  const got = await fetch(api + "?ref=" + BRANCH + "&t=" + Date.now(), { headers, cache: "no-store" });
-  if (got.status === 401) throw { code: "bad_token" };
-  if (got.status === 403) throw { code: "forbidden" };
-  if (!got.ok){
-    const d = await got.text().catch(() => "");
-    throw { code: "read", status: got.status, detail: d };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  let res;
+  try {
+    res = await fetch("/api/mark", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-github-token": t },
+      body: JSON.stringify(body),
+      signal: ctl.signal,
+    });
+  } catch (e) {
+    throw { code: "network", detail: (e && e.name === "AbortError") ? "timed out after 25s" : String((e && e.message) || e) };
+  } finally {
+    clearTimeout(timer);
   }
-  const meta = await got.json();
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, ok: res.ok, data: data };
+}
 
-  const rows = parseCSV(b64dec(meta.content));
-  const row = rows.find(r => r.keyword.trim().toLowerCase() === keyword.trim().toLowerCase());
-  if (!row) throw { code: "missing" };
-
-  const today = new Date().toISOString().slice(0, 10);
-  if (want === "Used"){
-    row.status = "Used";
-    row.date_used = today;
-    row.times_used = String((Number(row.times_used) || 0) + 1);
-  } else {
-    row.status = "New";
-  }
-
-  const put = await fetch(api, {
-    method: "PUT",
-    headers: Object.assign({}, headers, { "Content-Type": "application/json" }),
-    body: JSON.stringify({
-      message: (want === "Used" ? "used: " : "reopened: ") + row.keyword,
-      content: b64enc(toCSV(rows)),
-      sha: meta.sha,
-      branch: BRANCH,
-    }),
-  });
-  if (put.status === 401) throw { code: "bad_token" };
-  if (put.status === 403) throw { code: "forbidden" };
-  if (!put.ok){
-    const d = await put.text().catch(() => "");
-    throw { code: "write", status: put.status, detail: d.slice(0, 140) };
-  }
-  return row;
+async function saveToGitHub(keyword, want){
+  const r = await postJSON({ keyword: keyword, status: want });
+  if (r.status === 401 || r.data.error === "no_token") throw { code: "bad_token" };
+  if (r.data.error === "keyword_not_found") throw { code: "missing" };
+  if (r.status === 403) throw { code: "forbidden", detail: r.data.detail };
+  if (!r.ok) throw { code: "write", status: r.status, detail: JSON.stringify(r.data).slice(0, 160) };
+  return r.data.row;
 }
 
 async function toggle(keyword, box, forcedWant){
@@ -373,19 +353,22 @@ async function toggle(keyword, box, forcedWant){
 }
 
 async function verifyToken(t){
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
   try {
-    const H = { "Authorization": "Bearer " + t, "Accept": "application/vnd.github+json" };
-    const u = await fetch("https://api.github.com/user", { headers: H, cache: "no-store" });
-    if (u.status === 401) return { ok: false, reason: "GitHub rejected this token (401). It may be revoked, expired, or cut off when it was pasted." };
-    if (!u.ok) return { ok: false, reason: "GitHub returned " + u.status + " while checking the token." };
-    const me = await u.json();
-    const rp = await fetch("https://api.github.com/repos/" + OWNER + "/" + REPO, { headers: H, cache: "no-store" });
-    if (!rp.ok) return { ok: false, reason: "Token is valid as " + me.login + " but can't reach praptidas-boop/keywords (" + rp.status + ")." };
-    const repo = await rp.json();
-    if (!(repo.permissions && repo.permissions.push)) return { ok: false, reason: "Signed in as " + me.login + ", but that token is read-only on this repo. Set Contents to Read and write." };
-    return { ok: true, login: me.login };
+    const res = await fetch("/api/mark", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-github-token": t },
+      body: JSON.stringify({ check: true }),
+      signal: ctl.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) return { ok: false, reason: data.reason || ("The site returned " + res.status + " while checking the token.") };
+    return { ok: true, login: data.login };
   } catch (e) {
-    return { ok: false, reason: "Could not reach GitHub from this page: " + String((e && e.message) || e) };
+    return { ok: false, reason: "Could not reach the site: " + String((e && e.message) || e) };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
