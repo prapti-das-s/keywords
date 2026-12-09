@@ -63,8 +63,8 @@ front of you again. Nothing you typed is ever overwritten.
 ## Marking keywords used
 
 **On the dashboard:** tick the box next to a keyword. It flips to `Used`, adds 1 to `times_used`, and
-commits the change to `keywords.csv`. Untick to reopen it. The first tick asks for a GitHub token,
-which stays in that browser; or set `GITHUB_TOKEN` in Vercel's environment variables and it never asks.
+commits the change to `keywords.csv`. Untick to reopen it. The first tick asks for a GitHub token; it is
+stored in that browser only and never sent anywhere except `api.github.com`.
 
 **By hand:** open `keywords.csv` on github.com, click the pencil icon, change `New` to `Used`, commit.
 Or edit it in VS Code and push. Or import the CSV into a Google Sheet (File > Import > Upload >
@@ -91,14 +91,13 @@ Run workflow**. It needs no secrets, because it uses the repo's built-in write p
 
 ## The dashboard
 
-`index.html` shows `keywords.csv` as a searchable, sortable table with status colours.
-Deploy it free on Vercel: **Add New > Project > import this repo > Root Directory = leave it blank**.
-It reads the CSV straight from the repo, so it updates by itself after each daily run. The tick boxes
-write back through `api/mark.js`, a small serverless function that needs one GitHub token: either
-`GITHUB_TOKEN` in Vercel's environment variables, or one pasted into the page (kept in that browser only).
+`dashboard/index.html` shows `keywords.csv` as a searchable, sortable table with status colours.
+Deploy it free on Vercel: **Add New > Project > import this repo > Root Directory = `dashboard`**.
+It reads the CSV straight from the repo, so it updates by itself after each daily run.
 
-Keep the Root Directory blank. If it is set to a subfolder, `/api/mark` stops resolving and the tick
-boxes fail with a 404.
+The tick boxes write straight to GitHub from the page itself, so there is no server, no API route and
+no environment variable to configure. Paste a token into the box the page asks for once and the browser
+remembers it. That token needs **Contents: read and write** on this repo, and nothing else.
 
 Because this repo is public, the dashboard is public too. If you want it private, make the repo private
 and open the CSV on github.com instead.
