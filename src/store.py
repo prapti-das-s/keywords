@@ -6,7 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KW = os.path.join(ROOT, "keywords.csv")
 LOG = os.path.join(ROOT, "runs_log.csv")
 
-COLS = ["keyword", "status", "score", "source", "date_added", "date_used", "times_recycled", "notes"]
+COLS = ["keyword", "status", "score", "source", "date_added", "date_used",
+        "times_used", "times_recycled", "notes"]
 STATUSES = ("New", "Used", "Recycled")
 
 def read():
@@ -25,6 +26,29 @@ def write(rows):
         w.writeheader()
         for r in rows:
             w.writerow({c: r.get(c, "") for c in COLS})
+
+def use_keyword(text, today=None):
+    """Mark a keyword Used and bump its usage counter. Returns (row, error)."""
+    today = today or date.today().isoformat()
+    rows = read()
+    needle = text.strip().lower()
+    hits = [r for r in rows if r["keyword"].strip().lower() == needle]
+    if not hits:
+        hits = [r for r in rows if needle in r["keyword"].strip().lower()]
+    if not hits:
+        return None, "not found"
+    if len(hits) > 1:
+        return None, "ambiguous: " + " | ".join(r["keyword"] for r in hits[:6])
+    r = hits[0]
+    r["status"] = "Used"
+    r["date_used"] = today
+    try:
+        r["times_used"] = str(int(r["times_used"] or 0) + 1)
+    except ValueError:
+        r["times_used"] = "1"
+    write(rows)
+    return r, None
+
 
 def merge(scored, today=None):
     """Add new candidates at the bottom; recycle Used keywords that resurface.
@@ -57,7 +81,8 @@ def merge(scored, today=None):
             continue
         keep.append({
             "keyword": p, "status": "New", "score": str(s), "source": src,
-            "date_added": today, "date_used": "", "times_recycled": "0", "notes": "",
+            "date_added": today, "date_used": "", "times_used": "0",
+            "times_recycled": "0", "notes": "",
         })
         added += 1
 

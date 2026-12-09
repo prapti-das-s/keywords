@@ -19,11 +19,18 @@ def cmd_run(args):
     errors = []
     sources_ok = []
 
-    print("[1/5] crawling joinditto.in sitemap ...")
-    docs, cstats = crawl.collect(limit=args.limit)
-    print(f"      {cstats['fetched']} articles read ({cstats['sitemap_total']} in sitemap, {cstats['known']} known)")
-    if cstats["fetched"]:
-        sources_ok.append("ditto-sitemap")
+    if args.mode == "pillars":
+        print("[1/5] reading Ditto's pillar pages ...")
+        docs, cstats = crawl.collect_pillars()
+        print(f"      {cstats['read']} of {cstats['pillars']} pillars read (pillars.json)")
+        if cstats["read"]:
+            sources_ok.append("ditto-pillars")
+    else:
+        print("[1/5] crawling joinditto.in sitemap ...")
+        docs, cstats = crawl.collect(limit=args.limit)
+        print(f"      {cstats['fetched']} articles read ({cstats['sitemap_total']} in sitemap)")
+        if cstats["fetched"]:
+            sources_ok.append("ditto-sitemap")
 
     print("[2/5] extracting phrases from titles and headings ...")
     hits = score.from_docs(docs)
@@ -54,11 +61,23 @@ def cmd_run(args):
         print(f"  {s:>3}  {p}   [{src}]")
 
 
+def cmd_use(args):
+    row, err = store.use_keyword(args.keyword)
+    if err:
+        print("could not mark used:", err)
+        return 1
+    print(f'used: "{row["keyword"]}"  times_used={row["times_used"]}  last used {row["date_used"]}')
+    return 0
+
+
 def cmd_status(args):
     total, by = store.summary()
     print(f"{total} keywords in keywords.csv")
     for k in ("New", "Used", "Recycled"):
         print(f"  {k:<9} {by.get(k, 0)}")
+    rows = store.read()
+    used = [r for r in rows if int(r.get("times_used") or 0) > 0]
+    print(f"  {sum(int(r['times_used'] or 0) for r in rows)} uses across {len(used)} keywords")
     for other, n in by.items():
         if other not in ("New", "Used", "Recycled"):
             print(f"  {other or '(blank)':<9} {n}")
@@ -68,12 +87,17 @@ def main():
     ap = argparse.ArgumentParser(description="Ditto backlink keyword miner")
     sub = ap.add_subparsers(dest="cmd")
     r = sub.add_parser("run", help="run the daily mining job")
-    r.add_argument("--limit", type=int, default=80, help="max new/changed articles to read (default 80)")
+    r.add_argument("--mode", choices=["pillars", "sitemap"], default="pillars",
+                   help="pillars (default): read only pillars.json; sitemap: read every new article")
+    r.add_argument("--limit", type=int, default=80, help="sitemap mode: max new/changed articles to read")
     r.add_argument("--seeds", type=int, default=12, help="autocomplete seed phrases (default 12)")
     r.add_argument("--max-new", type=int, default=60, help="max keywords added per run (default 60)")
     r.set_defaults(func=cmd_run)
     s = sub.add_parser("status", help="show keyword counts")
     s.set_defaults(func=cmd_status)
+    u = sub.add_parser("use", help="mark a keyword used and add 1 to its usage count")
+    u.add_argument("keyword", help="the keyword, or enough of it to match one row")
+    u.set_defaults(func=cmd_use)
     args = ap.parse_args()
     if not getattr(args, "func", None):
         ap.print_help()

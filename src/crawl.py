@@ -5,6 +5,7 @@ from common import http_get, clean
 SITEMAP = "https://joinditto.in/articles/sitemap.xml"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEEN = os.path.join(ROOT, "data", "seen_urls.json")
+PILLARS = os.path.join(ROOT, "pillars.json")
 
 def load_seen():
     try:
@@ -63,3 +64,34 @@ def collect(limit=80, max_age_days=None):
             seen[url] = mod
     save_seen(seen)
     return docs, {"sitemap_total": len(entries), "fetched": len(docs), "known": len(seen)}
+
+
+# ---------------------------------------------------------------- pillar mode
+
+def load_pillars():
+    with open(PILLARS, encoding="utf-8") as f:
+        return json.load(f).get("pillars", [])
+
+def anchors(page):
+    """Link texts on a pillar page: they carry the subtopic vocabulary without fetching each article."""
+    out = []
+    for href, inner in re.findall(r'<a[^>]+href="(/[^"#]*)"[^>]*>(.*?)</a>', page, re.S):
+        t = clean(inner)
+        if 3 <= len(t.split()) <= 12 and not re.search(r"read more|know more|click here|learn more", t, re.I):
+            out.append(t)
+    return out
+
+def collect_pillars():
+    """Read only the handful of pillar pages in pillars.json, plus the link texts on them."""
+    docs = []
+    for p in load_pillars():
+        page = http_get(p["url"])
+        if not page:
+            continue
+        d = parse_article(page)
+        d["url"] = p["url"]
+        d["label"] = p.get("label", "")
+        d["heads"] = d["heads"] + anchors(page)
+        if d["title"] or d["heads"]:
+            docs.append(d)
+    return docs, {"pillars": len(load_pillars()), "read": len(docs)}

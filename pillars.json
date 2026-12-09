@@ -1,0 +1,13 @@
+{
+  "_note": "The few Ditto pages the keyword miner reads. Edit this list any time: add or remove a pillar and the next daily run follows it. Keep it short, these are the core topics the backlinks should support.",
+  "pillars": [
+    { "label": "Health insurance",        "url": "https://joinditto.in/health-insurance/" },
+    { "label": "Health insurance 101",    "url": "https://joinditto.in/health-insurance/articles/health-insurance-101/" },
+    { "label": "Health insurance checklist", "url": "https://joinditto.in/health-insurance/checklist/" },
+    { "label": "Compare health plans",    "url": "https://joinditto.in/health-insurance/compare-plans/" },
+    { "label": "Term insurance",          "url": "https://joinditto.in/term-insurance/" },
+    { "label": "Term insurance guide",    "url": "https://joinditto.in/life-insurance/" },
+    { "label": "Claims assistance",       "url": "https://joinditto.in/claims-assistance/" },
+    { "label": "General insurance guides","url": "https://joinditto.in/articles/general/" }
+  ]
+}

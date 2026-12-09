@@ -5,9 +5,11 @@ Finds long-tail keywords for backlink prospecting at [joinditto.in](https://join
 
 ## What it does each day
 
-1. Reads `https://joinditto.in/articles/sitemap.xml` and fetches only articles that are **new or changed**
-   since the last run (cached in `data/seen_urls.json`).
-2. Pulls 3 to 6 word phrases out of each article's title and headings. Broad terms
+1. Reads the **pillar pages** listed in `pillars.json` (eight by default: the health insurance and term
+   insurance hubs, the 101 guide, the checklist, the plan comparison, claims, and the general guides).
+   Those pages are the core topics, so every keyword stays on them instead of wandering across all
+   1,579 articles. Edit `pillars.json` any time to change the focus.
+2. Pulls 3 to 6 word phrases out of each pillar's title, headings and link texts. Broad terms
    ("term insurance", "health insurance"), brand phrases ("ditto for health insurance"), boilerplate
    ("frequently asked questions") and half-sentence fragments are thrown out.
 3. Expands the strongest topics through Google autocomplete, so every keyword has real search demand.
@@ -28,16 +30,31 @@ searches for it**. That is the difference between this and a generic keyword too
 | `score` | how strong the evidence is |
 | `source` | `ditto` (own content), `autocomplete` (search demand), `mentions` (other sites) |
 | `date_added` | when the miner found it |
-| `date_used` | when you marked it used |
+| `date_used` | the last time you used it |
+| `times_used` | **how many times you have used it** |
 | `times_recycled` | how many times it has come back |
 | `notes` | free text |
 
 New rows are always appended at the bottom, so the freshest work is at the end.
 
+## Counting uses
+
+Every time you use a keyword for a link, run:
+
+```bash
+python src/main.py use "term insurance for nri"
+```
+
+That sets its status to `Used`, stamps `date_used`, and adds 1 to `times_used`, so you can see which
+keywords are earning their keep. The dashboard shows the count in the **Times used** column.
+Partial text works as long as it matches one row.
+
+You can also just edit the `times_used` cell in the CSV by hand. Same thing.
+
 ## The recycle rule
 
 When you've used a keyword, change its `status` to `Used` (and put the date in `date_used`).
-If that keyword shows up again later in autocomplete or in a new Ditto article, the next run
+If that keyword shows up again later in autocomplete or in a new pillar page, the next run
 flips it to `Recycled`, bumps `times_recycled`, and **moves the row to the bottom** so it is in
 front of you again. Nothing you typed is ever overwritten.
 
@@ -50,9 +67,10 @@ Or edit it in VS Code and push. Or import the CSV into a Google Sheet (File > Im
 ## Running it yourself
 
 ```bash
-python3 src/main.py status            # counts by status
-python3 src/main.py run               # the daily job (about 3 minutes)
-python3 src/main.py run --limit 40    # read fewer articles, faster
+python3 src/main.py status                          # counts by status and total uses
+python3 src/main.py run                             # the daily job, pillars only (about a minute)
+python3 src/main.py use "term insurance for nri"    # mark used, +1 on its counter
+python3 src/main.py run --mode sitemap --limit 40   # the wider crawl, if you ever want it
 ```
 
 Python 3.9+. No dependencies to install: standard library only.
@@ -83,5 +101,7 @@ and open the CSV on github.com instead.
 - **No search volumes.** Nothing here tells you how many people search a phrase. The `score` column is
   evidence strength, not traffic.
 - **Reddit search blocks unauthenticated requests.** That source is skipped automatically when it fails.
-- **A daily run reads up to 80 new or changed articles** (about 3 minutes). The first run after a long
-  break only reads the most recently changed ones and works backwards over following days.
+- **Pillar mode only sees the pillar pages.** That is the point: it keeps the list focused. If a topic
+  lives outside those pages, add its URL to `pillars.json`.
+- **`--mode sitemap` still works** if you ever want the wide sweep across all articles. It is slower
+  (about 3 minutes) and noisier, which is why it is not the default.

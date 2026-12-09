@@ -70,6 +70,7 @@
         <th data-s="score">Score</th>
         <th data-s="source">Source</th>
         <th data-s="date_added">Added</th>
+        <th data-s="times_used">Times used</th>
         <th data-s="times_recycled">Recycled</th>
       </tr>
     </thead>
@@ -108,6 +109,7 @@ function parseCSV(text){
     const o = {};
     head.forEach((h, i) => o[h] = (r[i] || "").trim());
     o.score = Number(o.score) || 0;
+    o.times_used = Number(o.times_used) || 0;
     o.times_recycled = Number(o.times_recycled) || 0;
     return o;
   });
@@ -171,6 +173,7 @@ function render(){
       <td class="num">${r.score}</td>
       <td class="src">${esc(r.source)}</td>
       <td class="num">${esc(r.date_added)}</td>
+      <td class="num">${r.times_used || ""}</td>
       <td class="num">${r.times_recycled || ""}</td>
     </tr>`).join("");
   document.getElementById("empty").hidden = rows.length > 0;
@@ -198,7 +201,8 @@ document.querySelectorAll(".pill").forEach(p => {
 document.querySelectorAll("th[data-s]").forEach(th => {
   th.onclick = () => {
     const k = th.dataset.s;
-    state.dir = (state.sort === k) ? -state.dir : (k === "score" || k === "times_recycled" ? -1 : 1);
+    state.dir = (state.sort === k) ? -state.dir
+      : (k === "score" || k === "times_used" || k === "times_recycled" ? -1 : 1);
     state.sort = k;
     render();
   };
