@@ -56,6 +56,9 @@
   .connect-actions button{flex:1;background:#2563eb;border:0;color:#fff;border-radius:9px;
     padding:11px;font-size:14px;font-weight:600;cursor:pointer}
   .connect-actions button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .err{margin:14px auto 0;max-width:1280px;padding:12px 14px;border-radius:10px;background:#3a1d22;
+    border:1px solid #7f2d3a;color:#ffd7dd;font-size:13px;line-height:1.5}
+  .err b{color:#fff}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e2330;
     border:1px solid var(--line);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;
     transition:opacity .2s;pointer-events:none}
@@ -68,6 +71,8 @@
   <h1>Ditto keyword list</h1>
   <div class="sub" id="meta">loading…</div>
 </header>
+
+<div class="err" id="err" hidden></div>
 
 <div class="bar">
   <input type="search" id="q" placeholder="Search keywords…">
@@ -194,6 +199,23 @@ function esc(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function showErr(html){
+  const e = document.getElementById("err");
+  e.innerHTML = html; e.hidden = false;
+}
+
+function clearErr(){ document.getElementById("err").hidden = true; }
+
+function failText(c, e){
+  const d = (e && e.detail) ? " <span style=\"opacity:.7\">(" + esc(String(e.detail).slice(0,180)) + ")</span>" : "";
+  if (c === "forbidden") return "<b>GitHub said no.</b> That token can't write to praptidas-boop/keywords. It needs Contents: read and write on that repo." + d;
+  if (c === "missing") return "<b>Keyword not found in keywords.csv.</b> Reload the page and try again.";
+  if (c === "read") return "<b>Could not read the CSV.</b> GitHub returned " + (e.status || "?") + "." + d;
+  if (c === "write") return "<b>GitHub refused the save.</b> Status " + (e.status || "?") + "." + d;
+  if (c === "bad_token") return "<b>GitHub rejected the token.</b> It may be revoked, expired, or lack Contents: read and write on praptidas-boop/keywords.";
+  return "<b>Could not save.</b> " + esc(String((e && (e.message || e.status || e.code)) || "network error")) + d;
+}
+
 function toast(msg){
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
@@ -271,7 +293,10 @@ async function saveToGitHub(keyword, want){
   const got = await fetch(api + "?ref=" + BRANCH + "&t=" + Date.now(), { headers, cache: "no-store" });
   if (got.status === 401) throw { code: "bad_token" };
   if (got.status === 403) throw { code: "forbidden" };
-  if (!got.ok) throw { code: "read", status: got.status };
+  if (!got.ok){
+    const d = await got.text().catch(() => "");
+    throw { code: "read", status: got.status, detail: d };
+  }
   const meta = await got.json();
 
   const rows = parseCSV(b64dec(meta.content));
@@ -320,6 +345,7 @@ async function toggle(keyword, box){
   saving = true;
   try {
     const saved = await saveToGitHub(keyword, want);
+    clearErr();
     toast(want === "Used" ? "Marked used \u00b7 " + saved.times_used + " total" : "Reopened");
     if (row){
       row.times_used = Number(saved.times_used) || row.times_used;
@@ -328,11 +354,10 @@ async function toggle(keyword, box){
     count(); render();
     return;
   } catch (e) {
-    if (e && e.code === "no_token"){ openConnect("Add a GitHub token to save changes"); }
-    else if (e && e.code === "bad_token"){ openConnect("GitHub rejected that token - it may be revoked or expired"); }
-    else if (e && e.code === "forbidden"){ toast("That token can't write to this repo"); }
-    else if (e && e.code === "missing"){ toast("Keyword not found in the CSV"); }
-    else { toast("Could not save \u00b7 " + ((e && (e.status || e.code)) || "network")); }
+    const c = (e && e.code) || "unknown";
+    if (c === "no_token"){ openConnect("Add a GitHub token to save changes"); }
+    else if (c === "bad_token"){ openConnect("GitHub rejected that token - it may be revoked or expired"); }
+    showErr(failText(c, e));
   } finally {
     saving = false;
   }
@@ -352,6 +377,7 @@ document.getElementById("tok-save").onclick = () => {
   localStorage.setItem("gh_token", v);
   document.getElementById("tok").value = "";
   document.getElementById("connect").hidden = true;
+  clearErr();
   toast("Token saved in this browser");
 };
 document.getElementById("tok-cancel").onclick = () => {
