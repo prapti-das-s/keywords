@@ -62,7 +62,9 @@ async function gh(token, path, init){
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
-  const token = req.headers["x-github-token"] || process.env.GITHUB_TOKEN;
+  // The caller must supply the token. There is deliberately no server-side fallback: this page is
+  // public, so a shared token here would let anyone who finds the URL edit the keyword list.
+  const token = req.headers["x-github-token"];
   if (!token) return res.status(401).json({ error: "no_token" });
 
   const body = req.body || {};
