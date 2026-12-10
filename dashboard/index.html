@@ -59,6 +59,8 @@
   .err{margin:14px auto 0;max-width:1280px;padding:12px 14px;border-radius:10px;background:#3a1d22;
     border:1px solid #7f2d3a;color:#ffd7dd;font-size:13px;line-height:1.5}
   .err b{color:#fff}
+  .tokcount{font-size:11.5px;color:var(--muted);margin-top:6px;letter-spacing:.02em}
+  .tokcount.has{color:#7ee2a8}
   .tokmsg{font-size:12.5px;margin-top:10px;line-height:1.5;color:var(--muted)}
   .tokmsg.bad{color:#ffb3bd}
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e2330;
@@ -107,9 +109,11 @@
   <div class="connect-in">
     <b>Connect GitHub to save changes</b>
     <p>Paste a token with write access to this repo. It is stored only in this browser and sent only to GitHub.</p>
-    <input type="password" id="tok" placeholder="github_pat_..." autocomplete="off">
+    <input type="text" id="tok" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="tokcount" id="tokcount">0 characters</div>
     <div class="tokmsg" id="tokmsg"></div>
     <div class="connect-actions">
+      <button id="tok-paste" class="ghost">Paste</button>
       <button id="tok-save">Save</button>
       <button id="tok-cancel" class="ghost">Cancel</button>
     </div>
@@ -383,10 +387,12 @@ function openConnect(reason){
 }
 
 document.getElementById("tok-save").onclick = async () => {
-  const v = document.getElementById("tok").value.trim();
+  const field = document.getElementById("tok");
+  const v = field.value.trim();
   const m = document.getElementById("tokmsg");
   const say = (cls, text) => { m.className = "tokmsg " + cls; m.textContent = text; };
-  if (!v){ say("bad", "Paste the token into the box first."); document.getElementById("tok").focus(); return; }
+  if (!v){ say("bad", "The box is empty. Tap Paste, or press and hold in the box and choose Paste."); field.focus(); return; }
+  if (v.length < 20){ say("bad", "That is only " + v.length + " characters, so part of it is missing. Copy the whole token and paste again."); field.focus(); return; }
   say("", "Checking the token with GitHub\u2026");
   const r = await verifyToken(v);
   if (!r.ok){ say("bad", r.reason); return; }
@@ -402,6 +408,27 @@ document.getElementById("tok-save").onclick = async () => {
     setTimeout(() => toggle(f.keyword, null, f.want), 80);
   }
 };
+document.getElementById("tok").addEventListener("input", () => {
+  const n = document.getElementById("tok").value.trim().length;
+  const c = document.getElementById("tokcount");
+  c.textContent = n + (n === 1 ? " character" : " characters");
+  c.className = "tokcount" + (n >= 20 ? " has" : "");
+});
+
+document.getElementById("tok-paste").onclick = async () => {
+  const field = document.getElementById("tok");
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t){ toast("Nothing on the clipboard"); return; }
+    field.value = t.trim();
+    field.dispatchEvent(new Event("input"));
+    toast("Pasted \u00b7 " + field.value.length + " characters");
+  } catch (e) {
+    field.focus();
+    toast("Press and hold in the box and choose Paste");
+  }
+};
+
 document.getElementById("tok-cancel").onclick = () => {
   document.getElementById("connect").hidden = true;
 };

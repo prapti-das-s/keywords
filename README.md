@@ -95,9 +95,10 @@ Run workflow**. It needs no secrets, because it uses the repo's built-in write p
 Deploy it free on Vercel: **Add New > Project > import this repo > Root Directory = `dashboard`**.
 It reads the CSV straight from the repo, so it updates by itself after each daily run.
 
-The tick boxes write straight to GitHub from the page itself, so there is no server, no API route and
-no environment variable to configure. Paste a token into the box the page asks for once and the browser
-remembers it. That token needs **Contents: read and write** on this repo, and nothing else.
+The tick boxes post to `dashboard/api/mark.js`, a tiny serverless function that does the GitHub write
+server-side, so the browser never talks to GitHub itself. Paste a token into the box the page asks for
+once; it needs **Contents: read and write** on this repo and nothing else. The page keeps it for the tab
+and, if the browser allows it, for next time.
 
 Because this repo is public, the dashboard is public too. If you want it private, make the repo private
 and open the CSV on github.com instead.
