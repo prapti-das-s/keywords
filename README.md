@@ -5,10 +5,10 @@
 `dashboard/index.html` is the whole thing: it shows one batch of 20 keywords, with the batch's date and
 time at the top, and copies to the clipboard on a tap. A new batch every hour, on the hour.
 
-- The list is `dashboard/pool.json`: 7,221 keywords across health, finance, business and lifestyle,
+- The list is `dashboard/pool.json`: 6,903 keywords across health, finance, business and lifestyle,
   every one of them a real Google autocomplete suggestion.
-- The page splits that list into 361 batches of 20 and shows the batch for the current hour. No keyword
-  reappears until all 361 batches have gone by, so a full cycle lasts about 15 days.
+- The page splits that list into 345 batches of 20 and shows the batch for the current hour. No keyword
+  reappears until all 345 batches have gone by, so a full cycle lasts about 14 days.
 - Nothing runs on a server and nothing needs a login. The batch is worked out from the clock, so it is
   always fresh and always the same batch for everyone in that hour.
 - When the list runs low, add more keywords to `pool.json` and bump `?v=` in the fetch at the bottom of
