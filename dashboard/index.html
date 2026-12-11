@@ -3,457 +3,185 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ditto keyword list</title>
+<title>Ditto keywords</title>
 <style>
   :root{
     --bg:#0f1115; --card:#171a21; --line:#252a34; --text:#e8eaed; --muted:#8b93a1;
-    --new:#3b82f6; --used:#22c55e; --rec:#f59e0b;
+    --accent:#3b82f6; --h:#22c55e; --f:#f59e0b; --b:#a78bfa; --l:#38bdf8;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
-    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  header{padding:22px 20px 10px;max-width:1100px;margin:0 auto}
-  h1{margin:0 0 4px;font-size:20px;font-weight:650;letter-spacing:-.01em}
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
   .sub{color:var(--muted);font-size:13px}
-  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px auto 0;max-width:1100px;padding:0 20px}
-  input[type=search]{flex:1 1 240px;min-width:200px;background:var(--card);border:1px solid var(--line);
-    color:var(--text);border-radius:9px;padding:10px 13px;font-size:14px;outline:none}
-  input[type=search]:focus{border-color:#3d4557}
-  .pill{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;
-    padding:8px 14px;font-size:13px;cursor:pointer;user-select:none}
-  .pill.on{color:var(--text);border-color:#3d4557;background:#1e2330}
-  .pill b{color:var(--text);font-weight:600}
-  main{max-width:1100px;margin:16px auto 60px;padding:0 20px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th{text-align:left;color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;
-    letter-spacing:.05em;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap}
-  th:hover{color:var(--text)}
-  td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-  tr:hover td{background:#141821}
-  .kw{font-weight:520;cursor:pointer}
-  .kw:hover{text-decoration:underline dotted}
-  .st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;
-    letter-spacing:.02em}
-  .st.New{background:rgba(59,130,246,.15);color:#7aa9f7}
-  .st.Used{background:rgba(34,197,94,.15);color:#5fd98a}
-  .st.Recycled{background:rgba(245,158,11,.15);color:#f0b34a}
-  .num{color:var(--muted);font-variant-numeric:tabular-nums}
-  .src{color:var(--muted);font-size:12.5px}
-  .empty{color:var(--muted);padding:40px 0;text-align:center}
-  .tick{width:38px;padding-right:0}
-  .tick input{width:17px;height:17px;accent-color:#3b82f6;cursor:pointer;margin:0}
-  .tickhead{width:38px}
-  .connect{position:fixed;inset:0;background:rgba(8,10,14,.72);display:flex;align-items:center;
-    justify-content:center;padding:20px;z-index:20}
-  .connect-in{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;
-    max-width:420px;width:100%}
-  .connect-in b{font-size:15px}
-  .connect-in p{color:var(--muted);font-size:13px;margin:8px 0 14px;line-height:1.45}
-  .connect-in input{width:100%;background:#0f1115;border:1px solid var(--line);color:var(--text);
-    border-radius:9px;padding:11px 13px;font-size:13.5px;outline:none}
-  .connect-in input:focus{border-color:#3d4557}
-  .connect-actions{display:flex;gap:10px;margin-top:14px}
-  .connect-actions button{flex:1;background:#2563eb;border:0;color:#fff;border-radius:9px;
-    padding:11px;font-size:14px;font-weight:600;cursor:pointer}
-  .connect-actions button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
-  .err{margin:14px auto 0;max-width:1280px;padding:12px 14px;border-radius:10px;background:#3a1d22;
-    border:1px solid #7f2d3a;color:#ffd7dd;font-size:13px;line-height:1.5}
-  .err b{color:#fff}
-  .tokcount{font-size:11.5px;color:var(--muted);margin-top:6px;letter-spacing:.02em}
-  .tokcount.has{color:#7ee2a8}
-  .tokmsg{font-size:12.5px;margin-top:10px;line-height:1.5;color:var(--muted)}
-  .tokmsg.bad{color:#ffb3bd}
-  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1e2330;
-    border:1px solid var(--line);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;
-    transition:opacity .2s;pointer-events:none}
-  .toast.show{opacity:1}
-  footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:12.5px}
+  .batch{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px;margin:18px 0 14px}
+  .bnum{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .btime{font-size:17px;font-weight:600;margin-top:4px}
+  .bnext{color:var(--muted);font-size:13px;margin-top:2px}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+    background:#1e2330;color:var(--text);padding:10px 14px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;
+    width:100%;margin-bottom:14px}
+  button:active{transform:translateY(1px)}
+  ol{list-style:none;margin:0;padding:0;counter-reset:k}
+  li{counter-increment:k;display:flex;align-items:flex-start;gap:10px;
+    padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;
+    background:var(--card);cursor:pointer}
+  li:hover{border-color:#3d4557}
+  li::before{content:counter(k);color:var(--muted);font-size:12px;min-width:20px;
+    padding-top:2px;font-variant-numeric:tabular-nums}
+  .kw{flex:1;word-break:break-word}
+  .tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;
+    border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .tag.h{color:var(--h);border-color:#1f4030}
+  .tag.f{color:var(--f);border-color:#4a3a12}
+  .tag.b{color:var(--b);border-color:#3b2f57}
+  .tag.l{color:var(--l);border-color:#1d3b4a}
+  .foot{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(8px);
+    background:#1e2330;border:1px solid var(--line);color:var(--text);padding:10px 16px;
+    border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.18s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-<header>
-  <h1>Ditto keyword list</h1>
-  <div class="sub" id="meta">loading…</div>
-</header>
+<div class="wrap">
+  <h1>Ditto keywords</h1>
+  <div class="sub" id="sub">loading…</div>
 
-<div class="err" id="err" hidden></div>
-
-<div class="bar">
-  <input type="search" id="q" placeholder="Search keywords…">
-  <span class="pill on" data-f="all">All <b id="c-all">0</b></span>
-  <span class="pill" data-f="New">New <b id="c-New">0</b></span>
-  <span class="pill" data-f="Used">Used <b id="c-Used">0</b></span>
-  <span class="pill" data-f="Recycled">Recycled <b id="c-Recycled">0</b></span>
-</div>
-
-<main>
-  <table>
-    <thead>
-      <tr>
-        <th class="tickhead"></th>
-        <th data-s="keyword">Keyword</th>
-        <th data-s="status">Status</th>
-        <th data-s="score">Score</th>
-        <th data-s="source">Source</th>
-        <th data-s="date_added">Added</th>
-        <th data-s="times_used">Times used</th>
-        <th data-s="times_recycled">Recycled</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <div class="empty" id="empty" hidden>Nothing matches.</div>
-</main>
-
-<div class="connect" id="connect" hidden>
-  <div class="connect-in">
-    <b>Connect GitHub to save changes</b>
-    <p>Paste a token with write access to this repo. It is stored only in this browser and sent only to GitHub.</p>
-    <input type="text" id="tok" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <div class="tokcount" id="tokcount">0 characters</div>
-    <div class="tokmsg" id="tokmsg"></div>
-    <div class="connect-actions">
-      <button id="tok-paste" class="ghost">Paste</button>
-      <button id="tok-save">Save</button>
-      <button id="tok-cancel" class="ghost">Cancel</button>
-    </div>
+  <div class="batch">
+    <div class="bnum" id="bnum">Batch</div>
+    <div class="btime" id="btime">—</div>
+    <div class="bnext" id="bnext"></div>
   </div>
+
+  <button class="primary" id="copyall">Copy all 20</button>
+  <ol id="list"></ol>
+
+  <div class="foot" id="foot"></div>
 </div>
-
-<footer>
-  Reads <code>keywords.csv</code> from the repo. To change a status, edit that file on github.com
-  (pencil icon) and this page picks it up on the next load.
-</footer>
-
-<div class="toast" id="toast">Copied</div>
+<div class="toast" id="toast"></div>
 
 <script>
-const RAW = "https://raw.githubusercontent.com/praptidas-boop/keywords/main/keywords.csv";
-const state = { rows: [], filter: "all", q: "", sort: "date_added", dir: -1 };
+const BATCH = 20;
+const EPOCH = Date.parse("2026-12-11T00:00:00+05:30");
+const TZ = "Asia/Kolkata";
+const NAMES = { h: "health", f: "finance", b: "business", l: "lifestyle" };
 
-let SESSION_TOKEN = "";
-function token(){ return SESSION_TOKEN || localStorage.getItem("gh_token") || ""; }
-
-function parseCSV(text){
-  const out = []; let row = [], field = "", inQ = false;
-  for (let i = 0; i < text.length; i++){
-    const ch = text[i];
-    if (inQ){
-      if (ch === '"' && text[i+1] === '"'){ field += '"'; i++; }
-      else if (ch === '"'){ inQ = false; }
-      else field += ch;
-    } else if (ch === '"'){ inQ = true; }
-    else if (ch === ','){ row.push(field); field = ""; }
-    else if (ch === '\n'){ row.push(field); out.push(row); row = []; field = ""; }
-    else if (ch !== '\r'){ field += ch; }
-  }
-  if (field.length || row.length){ row.push(field); out.push(row); }
-  const head = (out.shift() || []).map(h => h.trim());
-  return out.filter(r => r.length && r[0]).map(r => {
-    const o = {};
-    head.forEach((h, i) => o[h] = (r[i] || "").trim());
-    o.score = Number(o.score) || 0;
-    o.times_used = Number(o.times_used) || 0;
-    o.times_recycled = Number(o.times_recycled) || 0;
-    return o;
-  });
-}
-
-async function load(){
-  const bust = "?t=" + Date.now();
-  let text = "";
-  try {
-    const r = await fetch(RAW + bust, {cache: "no-store"});
-    if (r.ok) text = await r.text();
-  } catch (e) {}
-  if (!text){
-    try {
-      const r = await fetch("keywords.csv" + bust, {cache: "no-store"});
-      if (r.ok) text = await r.text();
-    } catch (e) {}
-  }
-  if (!text){ document.getElementById("meta").textContent = "Could not load keywords.csv"; return; }
-  state.rows = parseCSV(text);
-  count(); render();
-}
-
-function count(){
-  const c = { all: state.rows.length, New: 0, Used: 0, Recycled: 0 };
-  state.rows.forEach(r => { if (c[r.status] !== undefined) c[r.status]++; });
-  ["all","New","Used","Recycled"].forEach(k => {
-    const el = document.getElementById("c-" + k); if (el) el.textContent = c[k];
-  });
-  const uses = state.rows.reduce((a, r) => a + r.times_used, 0);
-  document.getElementById("meta").textContent =
-    state.rows.length + " keywords · " + uses + " uses logged · updated " +
-    new Date().toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"});
-}
-
-function visible(){
-  const q = state.q.toLowerCase();
-  let rows = state.rows.filter(r =>
-    (state.filter === "all" || r.status === state.filter) &&
-    (!q || r.keyword.toLowerCase().includes(q) || (r.source || "").toLowerCase().includes(q)));
-  const k = state.sort, d = state.dir;
-  rows.sort((a, b) => {
-    let x = a[k], y = b[k];
-    if (typeof x === "number") return (x - y) * d;
-    return String(x).localeCompare(String(y)) * d;
-  });
-  return rows;
-}
-
-function esc(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function showErr(html){
-  const e = document.getElementById("err");
-  e.innerHTML = html; e.hidden = false;
-}
-
-function clearErr(){ document.getElementById("err").hidden = true; }
-
-function failText(c, e){
-  const d = (e && e.detail) ? " <span style=\"opacity:.7\">(" + esc(String(e.detail).slice(0,180)) + ")</span>" : "";
-  if (c === "forbidden") return "<b>GitHub said no.</b> That token can't write to praptidas-boop/keywords. It needs Contents: read and write on that repo." + d;
-  if (c === "missing") return "<b>Keyword not found in keywords.csv.</b> Reload the page and try again.";
-  if (c === "read") return "<b>Could not read the CSV.</b> GitHub returned " + (e.status || "?") + "." + d;
-  if (c === "write") return "<b>GitHub refused the save.</b> Status " + (e.status || "?") + "." + d;
-  if (c === "network") return "<b>The page could not reach the site.</b> " + esc(String((e && e.detail) || "")) + " Check your connection and try again.";
-  if (c === "bad_token") return "<b>GitHub rejected the token.</b> It may be revoked, expired, or lack Contents: read and write on praptidas-boop/keywords.";
-  return "<b>Could not save.</b> " + esc(String((e && (e.message || e.status || e.code)) || "network error")) + d;
-}
+let KEYS = [], CATS = [], POOL = 0;
 
 function toast(msg){
   const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200);
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+async function copy(text, msg){
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(msg);
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast(msg); }
+    catch (err) { toast("Could not copy"); }
+    ta.remove();
+  }
+}
+
+function fmt(t){
+  return new Date(t).toLocaleString("en-IN", {
+    timeZone: TZ, weekday: "short", day: "numeric", month: "short",
+    hour: "numeric", minute: "2-digit", hour12: true
+  });
+}
+
+function fmtHour(t){
+  return new Date(t).toLocaleString("en-IN", {
+    timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true
+  });
+}
+
+function batchNow(){
+  const now = Date.now();
+  const hours = Math.floor((now - EPOCH) / 3600000);
+  const cycle = Math.floor(KEYS.length / BATCH);   // whole batches only
+  const idx = ((hours % cycle) + cycle) % cycle;
+  const start = idx * BATCH;
+  const items = [];
+  for (let i = 0; i < BATCH; i++){
+    items.push({ k: KEYS[start + i], c: CATS[start + i] });
+  }
+  return {
+    hours,
+    idx,
+    number: idx + 1,
+    from: EPOCH + hours * 3600000,
+    to: EPOCH + (hours + 1) * 3600000,
+    items
+  };
 }
 
 function render(){
-  const rows = visible();
-  const tb = document.getElementById("rows");
-  tb.innerHTML = rows.map(r => `
-    <tr>
-      <td class="tick"><input type="checkbox" class="use" data-k="${esc(r.keyword)}" ${r.status === "Used" ? "checked" : ""}></td>
-      <td><span class="kw" data-k="${esc(r.keyword)}">${esc(r.keyword)}</span></td>
-      <td><span class="st ${esc(r.status)}">${esc(r.status)}</span></td>
-      <td class="num">${r.score}</td>
-      <td class="src">${esc(r.source)}</td>
-      <td class="num">${esc(r.date_added)}</td>
-      <td class="num">${r.times_used || ""}</td>
-      <td class="num">${r.times_recycled || ""}</td>
-    </tr>`).join("");
-  document.getElementById("empty").hidden = rows.length > 0;
+  if (!KEYS.length) return;
+  const b = batchNow();
+  const list = document.getElementById("list");
+  list.innerHTML = b.items.map(it =>
+    `<li data-k="${it.k.replace(/"/g, "&quot;")}">
+       <span class="kw">${it.k.replace(/</g, "&lt;")}</span>
+       <span class="tag ${it.c}">${NAMES[it.c] || it.c}</span>
+     </li>`).join("");
 
-  tb.querySelectorAll(".kw").forEach(el => {
-    el.onclick = () => navigator.clipboard.writeText(el.dataset.k).then(() => toast("Copied: " + el.dataset.k));
+  list.querySelectorAll("li").forEach(li => {
+    li.onclick = () => copy(li.dataset.k, "Copied: " + li.dataset.k);
   });
-  tb.querySelectorAll(".use").forEach(el => {
-    el.onchange = () => toggle(el.dataset.k, el);
-  });
+
+  document.getElementById("bnum").textContent = "Batch " + b.number;
+  document.getElementById("btime").textContent =
+    fmt(b.from) + " – " + fmtHour(b.to) + " IST";
+  document.getElementById("copyall").textContent = "Copy all " + b.items.length;
+
+  const left = Math.max(0, Math.round((b.to - Date.now()) / 60000));
+  document.getElementById("bnext").textContent =
+    left > 0 ? "New batch in " + left + " min" : "New batch ready, reload";
+
+  const totalBatches = Math.floor(KEYS.length / BATCH);
+  document.getElementById("foot").textContent =
+    "Batch " + b.number + " of " + totalBatches + " · " + (totalBatches * BATCH) +
+    " keywords in the list · no keyword comes back until all " + totalBatches +
+    " batches have gone by.";
+
+  document.getElementById("sub").textContent =
+    "A fresh batch every hour. Tap a keyword to copy it, or copy the lot.";
 }
 
-// --- writing back to GitHub, straight from the browser (no server needed) ---
-const OWNER = "praptidas-boop";
-const REPO  = "keywords";
-const BRANCH = "main";
-const COLS = ["keyword","status","score","source","date_added","date_used",
-              "times_used","times_recycled","notes"];
-
-function toCSV(rows){
-  const esc = v => {
-    const t = String(v == null ? "" : v);
-    return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-  };
-  return [COLS.join(",")]
-    .concat(rows.map(r => COLS.map(c => esc(r[c])).join(",")))
-    .join("\n") + "\n";
-}
-
-function b64enc(str){
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin);
-}
-
-function b64dec(b64){
-  const bin = atob(String(b64).replace(/[\r\n]/g, ""));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-
-let saving = false;
-let lastFailed = null;
-
-async function postJSON(body){
-  const t = token();
-  const headers = { "Content-Type": "application/json" };
-  if (t) headers["x-github-token"] = t;
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 25000);
-  let res;
-  try {
-    res = await fetch("/api/mark", {
-      method: "POST",
-      headers: headers,
-      body: JSON.stringify(body),
-      signal: ctl.signal,
-    });
-  } catch (e) {
-    throw { code: "network", detail: (e && e.name === "AbortError") ? "timed out after 25s" : String((e && e.message) || e) };
-  } finally {
-    clearTimeout(timer);
-  }
-  const data = await res.json().catch(() => ({}));
-  return { status: res.status, ok: res.ok, data: data };
-}
-
-async function saveToGitHub(keyword, want){
-  const r = await postJSON({ keyword: keyword, status: want });
-  if (r.status === 401 || r.data.error === "no_token") throw { code: "bad_token" };
-  if (r.data.error === "keyword_not_found") throw { code: "missing" };
-  if (r.status === 403) throw { code: "forbidden", detail: r.data.detail };
-  if (!r.ok) throw { code: "write", status: r.status, detail: JSON.stringify(r.data).slice(0, 160) };
-  return r.data.row;
-}
-
-async function toggle(keyword, box, forcedWant){
-  if (saving){ if (box) box.checked = !box.checked; return; }
-  const want = forcedWant || (box && box.checked ? "Used" : "New");
-  const row = state.rows.find(r => r.keyword === keyword);
-  const before = row ? { status: row.status, times_used: row.times_used, date_used: row.date_used } : null;
-  if (row){
-    row.status = want;
-    if (want === "Used"){ row.times_used += 1; row.date_used = new Date().toISOString().slice(0,10); }
-  }
-  count(); render();
-
-  saving = true;
-  try {
-    const saved = await saveToGitHub(keyword, want);
-    lastFailed = null;
-    clearErr();
-    toast(want === "Used" ? "Marked used \u00b7 " + saved.times_used + " total" : "Reopened");
-    if (row){
-      row.times_used = Number(saved.times_used) || row.times_used;
-      row.date_used = saved.date_used || row.date_used;
-    }
-    count(); render();
-    return;
-  } catch (e) {
-    const c = (e && e.code) || "unknown";
-    lastFailed = { keyword: keyword, want: want };
-    if (c === "no_token"){ openConnect("Add a GitHub token to save changes"); }
-    else if (c === "bad_token"){ openConnect("GitHub rejected that token - it may be revoked or expired"); }
-    showErr(failText(c, e));
-  } finally {
-    saving = false;
-  }
-  if (row && before){ Object.assign(row, before); }
-  count(); render();
-}
-
-async function verifyToken(t){
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 25000);
-  try {
-    const res = await fetch("/api/mark", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-github-token": t },
-      body: JSON.stringify({ check: true }),
-      signal: ctl.signal,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) return { ok: false, reason: data.reason || ("The site returned " + res.status + " while checking the token.") };
-    return { ok: true, login: data.login };
-  } catch (e) {
-    return { ok: false, reason: "Could not reach the site: " + String((e && e.message) || e) };
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function openConnect(reason){
-  const m = document.getElementById("tokmsg");
-  const t = token();
-  const note = t ? "A token is stored here (" + t.length + " characters)." : "No token is stored in this browser.";
-  if (m) { m.className = "tokmsg bad"; m.textContent = (reason || "Add a GitHub token to save changes") + " " + note; }
-  document.getElementById("connect").hidden = false;
-  document.getElementById("tok").focus();
-  toast(reason || "Add a GitHub token to save changes");
-}
-
-document.getElementById("tok-save").onclick = async () => {
-  const field = document.getElementById("tok");
-  const v = field.value.trim();
-  const m = document.getElementById("tokmsg");
-  const say = (cls, text) => { m.className = "tokmsg " + cls; m.textContent = text; };
-  if (!v){ say("bad", "The box is empty. Tap Paste, or press and hold in the box and choose Paste."); field.focus(); return; }
-  if (v.length < 20){ say("bad", "That is only " + v.length + " characters, so part of it is missing. Copy the whole token and paste again."); field.focus(); return; }
-  say("", "Checking the token with GitHub\u2026");
-  const r = await verifyToken(v);
-  if (!r.ok){ say("bad", r.reason); return; }
-  SESSION_TOKEN = v;
-  try { localStorage.setItem("gh_token", v); } catch (err) {}
-  document.getElementById("tok").value = "";
-  document.getElementById("connect").hidden = true;
-  clearErr();
-  toast("Signed in as " + r.login + " \u00b7 can write");
-  if (lastFailed){
-    const f = lastFailed;
-    lastFailed = null;
-    setTimeout(() => toggle(f.keyword, null, f.want), 80);
-  }
-};
-document.getElementById("tok").addEventListener("input", () => {
-  const n = document.getElementById("tok").value.trim().length;
-  const c = document.getElementById("tokcount");
-  c.textContent = n + (n === 1 ? " character" : " characters");
-  c.className = "tokcount" + (n >= 20 ? " has" : "");
-});
-
-document.getElementById("tok-paste").onclick = async () => {
-  const field = document.getElementById("tok");
-  try {
-    const t = await navigator.clipboard.readText();
-    if (!t){ toast("Nothing on the clipboard"); return; }
-    field.value = t.trim();
-    field.dispatchEvent(new Event("input"));
-    toast("Pasted \u00b7 " + field.value.length + " characters");
-  } catch (e) {
-    field.focus();
-    toast("Press and hold in the box and choose Paste");
-  }
+document.getElementById("copyall").onclick = () => {
+  const b = batchNow();
+  copy(b.items.map(i => i.k).join("\n"), "Copied all " + b.items.length);
 };
 
-document.getElementById("tok-cancel").onclick = () => {
-  document.getElementById("connect").hidden = true;
-};
-
-document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
-document.querySelectorAll(".pill").forEach(p => {
-  p.onclick = () => {
-    document.querySelectorAll(".pill").forEach(x => x.classList.remove("on"));
-    p.classList.add("on");
-    state.filter = p.dataset.f;
+async function boot(){
+  try {
+    const r = await fetch("pool.json?v=1", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    KEYS = data.k.split("\n");
+    CATS = data.c.split("");
+    POOL = KEYS.length;
     render();
-  };
-});
-document.querySelectorAll("th[data-s]").forEach(th => {
-  th.onclick = () => {
-    const k = th.dataset.s;
-    state.dir = (state.sort === k) ? -state.dir
-      : (k === "score" || k === "times_used" || k === "times_recycled" ? -1 : 1);
-    state.sort = k;
-    render();
-  };
-});
-
-load();
+    setInterval(render, 30000);
+  } catch (e) {
+    document.getElementById("sub").textContent = "Could not load the keyword list.";
+  }
+}
+boot();
 </script>
 </body>
 </html>
