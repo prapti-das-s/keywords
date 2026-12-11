@@ -67,6 +67,10 @@
 
 <script>
 const BATCH = 20;
+// CYCLE is fixed on purpose. The batch for a given hour must not move when the pool grows,
+// otherwise a top-up would replay old keywords and skip unseen ones. To extend the list,
+// append to pool.json and raise CYCLE to the new whole-batch count in the same commit.
+const CYCLE = 246;
 const EPOCH = Date.parse("2026-12-11T00:00:00+05:30");
 const TZ = "Asia/Kolkata";
 const NAMES = { h: "health", f: "finance", b: "business", l: "lifestyle" };
@@ -112,8 +116,7 @@ function fmtHour(t){
 function batchNow(){
   const now = Date.now();
   const hours = Math.floor((now - EPOCH) / 3600000);
-  const cycle = Math.floor(KEYS.length / BATCH);   // whole batches only
-  const idx = ((hours % cycle) + cycle) % cycle;
+  const idx = ((hours % CYCLE) + CYCLE) % CYCLE;
   const start = idx * BATCH;
   const items = [];
   for (let i = 0; i < BATCH; i++){
@@ -152,7 +155,7 @@ function render(){
   document.getElementById("bnext").textContent =
     left > 0 ? "New batch in " + left + " min" : "New batch ready, reload";
 
-  const totalBatches = Math.floor(KEYS.length / BATCH);
+  const totalBatches = CYCLE;
   document.getElementById("foot").textContent =
     "Batch " + b.number + " of " + totalBatches + " · " + (totalBatches * BATCH) +
     " keywords in the list · no keyword comes back until all " + totalBatches +
