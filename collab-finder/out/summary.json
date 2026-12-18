@@ -1,31 +1,98 @@
 {
-  "run_at": "2026-12-18T12:59:15",
-  "seconds": 108.4,
-  "keywords": 28,
-  "queries": 46,
-  "domains_seen": 551,
-  "dropped": {
-    "not-india": 449,
-    "off-topic": 15,
-    "insurer-or-aggregator": 2,
-    "blocklist": 6
+  "run_at": "2026-12-18T13:12:26+00:00",
+  "seconds": 178.3,
+  "keywords": 40,
+  "keywords_source": "ok",
+  "keywords_used": [
+    "health policy portability in india",
+    "what is gadget insurance",
+    "individual health insurance in india",
+    "what is maternity insurance",
+    "is health insurance tax deductible",
+    "marine insurance company in india",
+    "best shop insurance in india",
+    "what is term insurance in india",
+    "health insurance premium in india",
+    "fire insurance act in india",
+    "best mobile banking in india",
+    "savings account in india",
+    "business account in india banks",
+    "neft transfer in india",
+    "mutual fund kyc in india",
+    "nifty 50 in india",
+    "gratuity in india",
+    "inflation in india per year",
+    "gift tax limit in india",
+    "mobile phone insurance in india",
+    "travel insurance companies in india",
+    "maternity insurance cost in india",
+    "how group health insurance works",
+    "shop insurance plans in india",
+    "top mediclaim policy in india",
+    "fire insurance companies in india",
+    "maternity insurance limit in india",
+    "crop insurance companies in india",
+    "are health insurance premiums deductible",
+    "loan repayment in india",
+    "kyc process in india",
+    "upi payment limit in india",
+    "nre account best in india",
+    "is vpf better than nps",
+    "invits in india stock market",
+    "gst for gold in india",
+    "epfo in india",
+    "advance tax dates in india",
+    "tax on rent in india",
+    "shop insurance price in india"
+  ],
+  "pool": {
+    "status": "ok",
+    "total": 6474,
+    "offset": 0,
+    "size": 40,
+    "next_offset": 40,
+    "first_keyword": "health policy portability in india",
+    "last_keyword": "shop insurance price in india",
+    "categories": {
+      "insurance": 21,
+      "banking": 8,
+      "investing": 7,
+      "tax": 4
+    },
+    "url": "https://keywords-brown.vercel.app/pool.json",
+    "picked_at": "2026-12-18T13:09:28+00:00"
   },
-  "sites_checked": 79,
+  "queries": 52,
+  "domains_seen": 579,
+  "dropped": {
+    "not-india": 315,
+    "off-topic": 43,
+    "government": 6,
+    "forum": 2,
+    "blocklist": 11,
+    "insurer-or-aggregator": 3,
+    "platform": 2
+  },
+  "sites_checked": 150,
   "engines": {
-    "gnews": {
-      "queries": 28,
-      "results": 2183,
+    "searx": {
+      "queries": 23,
+      "results": 420,
       "errors": 0,
       "last_error": ""
     },
-    "searx": {
-      "queries": 27,
-      "results": 431,
+    "gnews": {
+      "queries": 40,
+      "results": 3320,
       "errors": 0,
       "last_error": ""
     }
   },
-  "with_guest_post_page": 9,
-  "with_collab_mention": 26,
-  "output": "/home/runner/work/keywords/keywords/collab-finder/out/collab-finder-2026-12-18.csv"
+  "with_guest_post_page": 7,
+  "with_collab_mention": 44,
+  "output": "collab-finder/out/collab-finder-2026-12-18.csv",
+  "report": {
+    "path": "docs/index.html",
+    "status": "ok"
+  }
 }
