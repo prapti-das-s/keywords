@@ -74,6 +74,7 @@ def build_queries(keywords, cfg, cache, log):
             add('"write for us" %s' % phrase, "footprint", "", category)
             add('"guest post" %s india' % phrase, "footprint", "", category)
             add('%s "submit a guest post"' % phrase, "footprint", "", category)
+            add('%s "submit an article"' % phrase, "footprint", "", category)
 
     for item in keywords:
         add(item["keyword"], "keyword", item["keyword"], item["category"])
