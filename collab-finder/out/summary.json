@@ -1,37 +1,31 @@
 {
-  "run_at": "2026-12-18T18:14:29",
-  "seconds": 53.2,
-  "keywords": 10,
-  "queries": 16,
-  "domains_seen": 270,
+  "run_at": "2026-12-18T12:55:31",
+  "seconds": 215.9,
+  "keywords": 28,
+  "queries": 46,
+  "domains_seen": 552,
   "dropped": {
-    "not-india": 227,
-    "off-topic": 5,
+    "not-india": 450,
+    "off-topic": 15,
     "insurer-or-aggregator": 2,
-    "blocklist": 2
+    "blocklist": 6
   },
-  "sites_checked": 34,
+  "sites_checked": 79,
   "engines": {
-    "serpapi": {
-      "queries": 16,
-      "results": 0,
-      "errors": 16,
-      "last_error": "HTTP 401 (key rejected)"
-    },
     "gnews": {
-      "queries": 10,
-      "results": 787,
+      "queries": 28,
+      "results": 2182,
       "errors": 0,
       "last_error": ""
     },
     "searx": {
-      "queries": 8,
-      "results": 134,
+      "queries": 27,
+      "results": 431,
       "errors": 0,
       "last_error": ""
     }
   },
-  "with_guest_post_page": 5,
-  "with_collab_mention": 12,
-  "output": "/tmp/build/ditto-collab-finder/out/collab-finder-2026-12-18.csv"
+  "with_guest_post_page": 9,
+  "with_collab_mention": 27,
+  "output": "/home/runner/work/keywords/keywords/collab-finder/out/collab-finder-2026-12-18.csv"
 }
