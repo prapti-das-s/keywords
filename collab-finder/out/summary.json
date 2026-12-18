@@ -1,11 +1,11 @@
 {
-  "run_at": "2026-12-18T12:55:31",
-  "seconds": 215.9,
+  "run_at": "2026-12-18T12:59:15",
+  "seconds": 108.4,
   "keywords": 28,
   "queries": 46,
-  "domains_seen": 552,
+  "domains_seen": 551,
   "dropped": {
-    "not-india": 450,
+    "not-india": 449,
     "off-topic": 15,
     "insurer-or-aggregator": 2,
     "blocklist": 6
@@ -14,7 +14,7 @@
   "engines": {
     "gnews": {
       "queries": 28,
-      "results": 2182,
+      "results": 2183,
       "errors": 0,
       "last_error": ""
     },
@@ -26,6 +26,6 @@
     }
   },
   "with_guest_post_page": 9,
-  "with_collab_mention": 27,
+  "with_collab_mention": 26,
   "output": "/home/runner/work/keywords/keywords/collab-finder/out/collab-finder-2026-12-18.csv"
 }
