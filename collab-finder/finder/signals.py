@@ -67,11 +67,18 @@ def find_email(raw):
     return ""
 
 
+# Filenames in page markup look like addresses to a loose regex: 75x75@1.5x.jpeg
+FILE_TLDS = {"jpeg", "jpg", "png", "gif", "webp", "svg", "avif", "css", "js",
+             "html", "php", "ico", "woff", "ttf", "mp4", "pdf", "json", "xml"}
+
+
 def _email_ok(value):
     low = value.lower()
     if len(low) > 80 or any(junk in low for junk in JUNK_EMAIL):
         return False
-    return bool(re.match(r"^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$", low))
+    if not re.match(r"^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,12}$", low):
+        return False
+    return low.rsplit(".", 1)[-1] not in FILE_TLDS
 
 
 def collab_links(raw, base_url, limit=3):

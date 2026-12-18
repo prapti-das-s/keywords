@@ -103,6 +103,9 @@ def selftest():
     check("email is found", signals.find_email(FIXTURE_HOME) == "editor@fincover.com",
           signals.find_email(FIXTURE_HOME))
     check("junk email is ignored", signals.find_email('<a href="mailto:noreply@wixpress.com">x</a>') == "")
+    check("image filenames are not read as emails",
+          signals.find_email('<img src="37135-featured-75x75@1.5x.jpeg">') == "",
+          signals.find_email('<img src="37135-featured-75x75@1.5x.jpeg">'))
     check("only same-site links are followed",
           signals.collab_links(FIXTURE_HOME, "https://www.fincover.com/") == ["https://www.fincover.com/write-for-us/"])
 
