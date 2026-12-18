@@ -248,6 +248,9 @@ def selftest():
     sibling = dict(rows[0], domain="peoplematters.in", email="writer@gopeoplematters.com")
     check("an email on a sibling domain is not flagged",
           "not this site" not in report.build_html([sibling], {}))
+    freemail = dict(rows[0], domain="financegab.com", email="financegab07@gmail.com")
+    check("a free mailbox on a small blog is not flagged",
+          "not this site" not in report.build_html([freemail], {}))
 
     failed = [c for c in checks if not c[1]]
     for name, ok, detail in checks:

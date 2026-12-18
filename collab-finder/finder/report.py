@@ -113,10 +113,20 @@ def _source_line(summary):
     return ""
 
 
+# A free mailbox on a small blog is the owner's own address, not a wrong one.
+FREE_MAIL = {
+    "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "ymail.com",
+    "hotmail.com", "outlook.com", "live.com", "rediffmail.com", "protonmail.com",
+    "proton.me", "icloud.com", "zoho.com", "aol.com", "gmx.com", "mail.com",
+}
+
+
 def _foreign_email(email, domain):
     """An address on a different domain than the site: often a real contact, often not."""
     host = (email or "").split("@")[-1].lower()
     if not host or not domain:
+        return False
+    if registrable_domain(host) in FREE_MAIL:
         return False
     if registrable_domain(host) == registrable_domain(domain):
         return False
