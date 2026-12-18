@@ -2,17 +2,17 @@
 
 ## The page
 
-`dashboard/index.html` is the whole thing: it shows one batch of 20 keywords, with the batch's date and
-time at the top, and copies to the clipboard on a tap. A new batch every hour, on the hour.
+`dashboard/index.html` is the whole thing: a running list of keywords, newest batch at the bottom.
 
-- The list is `dashboard/pool.json`: 4,924 keywords across health, finance, business and lifestyle,
-  every one of them a real Google autocomplete suggestion.
-- The page splits that list into 246 batches of 20 and shows the batch for the current hour. No keyword
-  reappears until all 246 batches have gone by, so a full cycle lasts about 10 days.
-- Nothing runs on a server and nothing needs a login. The batch is worked out from the clock, so it is
-  always fresh and always the same batch for everyone in that hour.
-- When the list runs low, add more keywords to `pool.json` and bump `?v=` in the fetch at the bottom of
-  `index.html` so browsers pick up the new file.
+- The list is `dashboard/pool.json`: 6,452 BFSI keywords, every one of them a real Google autocomplete
+  suggestion, sorted into insurance, banking, investing and tax & money.
+- 20 keywords are added at the bottom every hour. Nothing above is ever removed or reordered, so the
+  page only grows. A ticked keyword stays ticked: the tick lives in that browser (localStorage), so it
+  survives a reload. No account, no token, no server, no third party.
+- Tap a keyword to copy it. "copy" copies that whole batch. "Newest ↓" jumps to the latest one.
+- When the list runs out, the page says so. `python src/pool_append.py` tops it up from `keywords.csv`,
+  and the daily Action runs that for you.
+- Nothing runs on a server. The batch is worked out from the clock, so it is the same list for everyone.
 
 ## The daily miner
 
@@ -78,15 +78,11 @@ front of you again. Nothing you typed is ever overwritten.
 
 ## Marking keywords used
 
-**On the dashboard:** tick the box next to a keyword. It flips to `Used`, adds 1 to `times_used`, and
-commits the change to `keywords.csv`. Untick to reopen it. The first tick asks for a GitHub token; it is
-stored in that browser only and never sent anywhere except `api.github.com`.
+**On the dashboard:** tick the box next to a keyword. That is all it does: it is a memory aid for you,
+kept in that browser, and it changes nothing in the repo. Untick to clear it.
 
-**By hand:** open `keywords.csv` on github.com, click the pencil icon, change `New` to `Used`, commit.
-Or edit it in VS Code and push. Or import the CSV into a Google Sheet (File > Import > Upload >
-"Replace spreadsheet") and work there, then paste your status changes back.
-
-**From the command line:** `python src/main.py use "term insurance for nri"`.
+**In the CSV:** change `status` to `Used` (and put the date in `date_used`) on github.com, in VS Code, or
+with `python src/main.py use "term insurance for nri"`, which also adds 1 to `times_used`.
 
 ## Running it yourself
 
@@ -107,17 +103,12 @@ Run workflow**. It needs no secrets, because it uses the repo's built-in write p
 
 ## The dashboard
 
-`dashboard/index.html` shows `keywords.csv` as a searchable, sortable table with status colours.
-Deploy it free on Vercel: **Add New > Project > import this repo > Root Directory = `dashboard`**.
-It reads the CSV straight from the repo, so it updates by itself after each daily run.
+`dashboard/index.html` is the page described at the top of this file. Deploy it free on Vercel:
+**Add New > Project > import this repo > Root Directory = `dashboard`**. It reads `dashboard/pool.json`,
+so it updates by itself when the pool changes.
 
-The tick boxes post to `dashboard/api/mark.js`, a tiny serverless function that does the GitHub write
-server-side, so the browser never talks to GitHub itself. Paste a token into the box the page asks for
-once; it needs **Contents: read and write** on this repo and nothing else. The page keeps it for the tab
-and, if the browser allows it, for next time.
-
-Because this repo is public, the dashboard is public too. If you want it private, make the repo private
-and open the CSV on github.com instead.
+Because this repo is public, the dashboard is public too: anyone with the link can read the keyword list.
+Ticks are not in the repo and not shared, so they stay private to each browser.
 
 ## Honest limits
 
