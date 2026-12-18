@@ -7,95 +7,97 @@
 <style>
   :root{
     --bg:#0f1115; --card:#171a21; --line:#252a34; --text:#e8eaed; --muted:#8b93a1;
-    --accent:#3b82f6; --h:#22c55e; --f:#f59e0b; --b:#a78bfa; --l:#38bdf8;
+    --accent:#3b82f6; --i:#22c55e; --b:#f59e0b; --f:#a78bfa; --t:#38bdf8;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);
     font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased}
-  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-  h1{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 70px}
+  header{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 0 10px}
+  h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
   .sub{color:var(--muted);font-size:13px}
-  .batch{background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:16px;margin:18px 0 14px}
-  .bnum{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-  .btime{font-size:17px;font-weight:600;margin-top:4px}
-  .bnext{color:var(--muted);font-size:13px;margin-top:2px}
-  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
-    background:#1e2330;color:var(--text);padding:10px 14px}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;
-    width:100%;margin-bottom:14px}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    margin-top:8px;font-size:13px;color:var(--muted)}
+  .bar b{color:var(--text);font-weight:600}
+  button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);
+    background:#1e2330;color:var(--text);padding:6px 10px;font-size:12px}
   button:active{transform:translateY(1px)}
-  ol{list-style:none;margin:0;padding:0;counter-reset:k}
-  li{counter-increment:k;display:flex;align-items:flex-start;gap:10px;
-    padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;
-    background:var(--card);cursor:pointer}
+  section.batch{margin-top:18px;scroll-margin-top:120px}
+  .bh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    padding:0 2px 8px}
+  .bt{font-size:13px;color:var(--muted)}
+  .bn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  ol{list-style:none;margin:0;padding:0}
+  li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:var(--card)}
   li:hover{border-color:#3d4557}
-  li::before{content:counter(k);color:var(--muted);font-size:12px;min-width:20px;
-    padding-top:2px;font-variant-numeric:tabular-nums}
+  li.used{opacity:.45}
+  li.used .kw{text-decoration:line-through}
+  label{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer}
+  input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;
+    margin:2px 0 0;border:1.5px solid #4a5262;border-radius:5px;background:transparent;cursor:pointer}
+  input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+  input[type=checkbox]:checked::after{content:"";display:block;width:5px;height:9px;margin:2px auto 0;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
   .kw{flex:1;word-break:break-word}
   .tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;
-    border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-  .tag.h{color:var(--h);border-color:#1f4030}
-  .tag.f{color:var(--f);border-color:#4a3a12}
-  .tag.b{color:var(--b);border-color:#3b2f57}
-  .tag.l{color:var(--l);border-color:#1d3b4a}
-  .foot{color:var(--muted);font-size:12px;margin-top:18px;line-height:1.6}
+    border-radius:20px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;flex:none}
+  .tag.i{color:var(--i);border-color:#1f4030}
+  .tag.b{color:var(--b);border-color:#4a3a12}
+  .tag.f{color:var(--f);border-color:#3b2f57}
+  .tag.t{color:var(--t);border-color:#1d3b4a}
+  .foot{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(8px);
     background:#1e2330;border:1px solid var(--line);color:var(--text);padding:10px 16px;
-    border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.18s}
+    border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;max-width:80vw}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Ditto keywords</h1>
-  <div class="sub" id="sub">loading…</div>
+  <header>
+    <h1>Ditto keywords</h1>
+    <div class="sub" id="sub">loading…</div>
+    <div class="bar">
+      <span id="count">—</span>
+      <button id="jump" type="button">Newest ↓</button>
+    </div>
+  </header>
 
-  <div class="batch">
-    <div class="bnum" id="bnum">Batch</div>
-    <div class="btime" id="btime">—</div>
-    <div class="bnext" id="bnext"></div>
-  </div>
-
-  <button class="primary" id="copyall">Copy all 20</button>
-  <ol id="list"></ol>
+  <div id="list"></div>
 
   <div class="foot" id="foot"></div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-const BATCH = 20;
-// CYCLE is fixed on purpose. The batch for a given hour must not move when the pool grows,
-// otherwise a top-up would replay old keywords and skip unseen ones. To extend the list,
-// append to pool.json and raise CYCLE to the new whole-batch count in the same commit.
-const CYCLE = 246;
-const EPOCH = Date.parse("2026-12-11T00:00:00+05:30");
+// One batch of 20 is added at the bottom every hour. Nothing above is ever removed or reordered,
+// so the page only grows. A tick is kept in this browser only (localStorage): no account, no token,
+// no server. Keywords never repeat, so a tick always belongs to one row.
+const PER_HOUR = 20;
+const EPOCH = Date.parse("2026-12-18T18:00:00+05:30");   // batch 1 lands at this hour
 const TZ = "Asia/Kolkata";
-const NAMES = { h: "health", f: "finance", b: "business", l: "lifestyle" };
+const NAMES = { i: "insurance", b: "banking", f: "investing", t: "tax & money" };
+const STORE = "ditto.used.v1";
 
-let KEYS = [], CATS = [], POOL = 0;
+let KEYS = [], CATS = [], used = {}, shown = 0;
 
 function toast(msg){
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(t._h);
-  t._h = setTimeout(() => t.classList.remove("show"), 1600);
+  t._h = setTimeout(() => t.classList.remove("show"), 1500);
 }
 
 async function copy(text, msg){
-  try {
-    await navigator.clipboard.writeText(text);
-    toast(msg);
-  } catch (e) {
+  try { await navigator.clipboard.writeText(text); toast(msg); }
+  catch (e) {
     const ta = document.createElement("textarea");
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); toast(msg); }
-    catch (err) { toast("Could not copy"); }
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(msg); } catch (err) { toast("Could not copy"); }
     ta.remove();
   }
 }
@@ -107,79 +109,131 @@ function fmt(t){
   });
 }
 
-function fmtHour(t){
+function fmtTime(t){
   return new Date(t).toLocaleString("en-IN", {
     timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true
   });
 }
 
-function batchNow(){
-  const now = Date.now();
-  const hours = Math.floor((now - EPOCH) / 3600000);
-  const idx = ((hours % CYCLE) + CYCLE) % CYCLE;
-  const start = idx * BATCH;
+function hoursSinceEpoch(){ return Math.floor((Date.now() - EPOCH) / 3600000); }
+function totalBatches(){ return Math.ceil(KEYS.length / PER_HOUR); }
+function lastHour(){ return Math.min(hoursSinceEpoch(), totalBatches() - 1); }
+
+function loadUsed(){
+  try { used = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; }
+  catch (e) { used = {}; }
+}
+function saveUsed(){
+  try { localStorage.setItem(STORE, JSON.stringify(used)); } catch (e) {}
+}
+
+function sectionHTML(h){
+  const start = h * PER_HOUR;
   const items = [];
-  for (let i = 0; i < BATCH; i++){
-    items.push({ k: KEYS[start + i], c: CATS[start + i] });
+  for (let i = 0; i < PER_HOUR; i++){
+    const k = KEYS[start + i];
+    if (k === undefined) break;
+    const c = CATS[start + i] || "t";
+    items.push(
+      '<li data-k="' + k.replace(/"/g, "&quot;") + '"' + (used[k] ? ' class="used"' : "") + '>' +
+        '<label><input type="checkbox"' + (used[k] ? " checked" : "") + '>' +
+        '<span class="kw">' + k.replace(/</g, "&lt;") + '</span></label>' +
+        '<span class="tag ' + c + '">' + (NAMES[c] || c) + '</span>' +
+      '</li>');
   }
-  return {
-    hours,
-    idx,
-    number: idx + 1,
-    from: EPOCH + hours * 3600000,
-    to: EPOCH + (hours + 1) * 3600000,
-    items
-  };
+  const from = EPOCH + h * 3600000;
+  return '<section class="batch" data-h="' + h + '">' +
+    '<div class="bh"><span class="bt"><span class="bn">Batch ' + (h + 1) + '</span> · ' + fmt(from) + '</span>' +
+    '<button class="cp" type="button">copy</button></div>' +
+    '<ol>' + items.join("") + '</ol></section>';
 }
 
-function render(){
-  if (!KEYS.length) return;
-  const b = batchNow();
+function counts(){
+  const total = Object.keys(used).length;
+  const onPage = Math.min(shown * PER_HOUR, KEYS.length);
+  document.getElementById("count").innerHTML =
+    "<b>" + total + "</b> ticked · " + onPage + " on the page";
+}
+
+function appendThrough(h){
+  if (h < shown) return;
   const list = document.getElementById("list");
-  list.innerHTML = b.items.map(it =>
-    `<li data-k="${it.k.replace(/"/g, "&quot;")}">
-       <span class="kw">${it.k.replace(/</g, "&lt;")}</span>
-       <span class="tag ${it.c}">${NAMES[it.c] || it.c}</span>
-     </li>`).join("");
-
-  list.querySelectorAll("li").forEach(li => {
-    li.onclick = () => copy(li.dataset.k, "Copied: " + li.dataset.k);
-  });
-
-  document.getElementById("bnum").textContent = "Batch " + b.number;
-  document.getElementById("btime").textContent =
-    fmt(b.from) + " – " + fmtHour(b.to) + " IST";
-  document.getElementById("copyall").textContent = "Copy all " + b.items.length;
-
-  const left = Math.max(0, Math.round((b.to - Date.now()) / 60000));
-  document.getElementById("bnext").textContent =
-    left > 0 ? "New batch in " + left + " min" : "New batch ready, reload";
-
-  const totalBatches = CYCLE;
-  document.getElementById("foot").textContent =
-    "Batch " + b.number + " of " + totalBatches + " · " + (totalBatches * BATCH) +
-    " keywords in the list · no keyword comes back until all " + totalBatches +
-    " batches have gone by.";
-
+  let html = "";
+  for (let i = shown; i <= h; i++) html += sectionHTML(i);
+  list.insertAdjacentHTML("beforeend", html);
+  shown = h + 1;
+  counts();
+  document.getElementById("foot").innerHTML =
+    "New keywords are added at the bottom every hour. Ticks are saved in this browser only, " +
+    "so they survive a reload but not a different device.";
+  const next = EPOCH + shown * 3600000;
   document.getElementById("sub").textContent =
-    "A fresh batch every hour. Tap a keyword to copy it, or copy the lot.";
+    shown >= totalBatches()
+      ? "That is the whole list for now (" + KEYS.length + " keywords)."
+      : "Next 20 keywords at " + fmtTime(next) + " · " +
+        Math.max(0, Math.round((next - Date.now()) / 60000)) + " min";
 }
 
-document.getElementById("copyall").onclick = () => {
-  const b = batchNow();
-  copy(b.items.map(i => i.k).join("\n"), "Copied all " + b.items.length);
+document.getElementById("list").addEventListener("change", e => {
+  const cb = e.target.closest('input[type=checkbox]');
+  if (!cb) return;
+  const li = cb.closest("li");
+  const k = li.dataset.k;
+  if (cb.checked) used[k] = 1; else delete used[k];
+  li.classList.toggle("used", cb.checked);
+  saveUsed(); counts();
+});
+
+document.getElementById("list").addEventListener("click", e => {
+  const btn = e.target.closest(".cp");
+  if (btn){
+    const sec = btn.closest("section");
+    const ks = [...sec.querySelectorAll("li")].map(li => li.dataset.k);
+    copy(ks.join("\n"), "Copied " + ks.length);
+    return;
+  }
+  if (e.target.closest("input")) return;
+  const li = e.target.closest("li");
+  if (li) copy(li.dataset.k, "Copied");
+});
+
+document.getElementById("jump").onclick = () => {
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
 };
 
+function tick(){
+  if (!KEYS.length) return;
+  const h = lastHour();
+  if (h >= shown) appendThrough(h);
+  if (shown < totalBatches()){
+    const next = EPOCH + shown * 3600000;
+    document.getElementById("sub").textContent =
+      "Next 20 keywords at " + fmtTime(next) + " · " +
+      Math.max(0, Math.round((next - Date.now()) / 60000)) + " min";
+  }
+}
+
 async function boot(){
+  loadUsed();
   try {
-    const r = await fetch("pool.json?v=3", { cache: "no-store" });
+    const r = await fetch("pool.json?h=" + Math.floor(Date.now() / 3600000), { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
     const data = await r.json();
-    KEYS = data.k.split("\n");
+    KEYS = data.k.split("\n").filter(Boolean);
     CATS = data.c.split("");
-    POOL = KEYS.length;
-    render();
-    setInterval(render, 30000);
+    const h = lastHour();
+    if (h < 0){
+      document.getElementById("sub").textContent = "First 20 keywords at " + fmt(EPOCH) + ".";
+      counts();
+      setTimeout(() => location.reload(), Math.max(5000, EPOCH - Date.now() + 2000));
+      return;
+    }
+    appendThrough(h);
+    if (h > 1){
+      const last = document.querySelector("section.batch:last-of-type");
+      if (last) last.scrollIntoView({ block: "start" });
+    }
+    setInterval(tick, 20000);
   } catch (e) {
     document.getElementById("sub").textContent = "Could not load the keyword list.";
   }
