@@ -1,0 +1,37 @@
+{
+  "run_at": "2026-12-18T18:14:29",
+  "seconds": 53.2,
+  "keywords": 10,
+  "queries": 16,
+  "domains_seen": 270,
+  "dropped": {
+    "not-india": 227,
+    "off-topic": 5,
+    "insurer-or-aggregator": 2,
+    "blocklist": 2
+  },
+  "sites_checked": 34,
+  "engines": {
+    "serpapi": {
+      "queries": 16,
+      "results": 0,
+      "errors": 16,
+      "last_error": "HTTP 401 (key rejected)"
+    },
+    "gnews": {
+      "queries": 10,
+      "results": 787,
+      "errors": 0,
+      "last_error": ""
+    },
+    "searx": {
+      "queries": 8,
+      "results": 134,
+      "errors": 0,
+      "last_error": ""
+    }
+  },
+  "with_guest_post_page": 5,
+  "with_collab_mention": 12,
+  "output": "/tmp/build/ditto-collab-finder/out/collab-finder-2026-12-18.csv"
+}

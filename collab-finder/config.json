@@ -1,0 +1,24 @@
+{
+  "country": "in",
+  "language": "en",
+  "results_per_query": 30,
+  "max_queries": 60,
+  "max_domains": 150,
+  "workers": 8,
+  "request_delay_seconds": 1.0,
+  "cache_ttl_hours": 168,
+  "footprint_queries": true,
+  "expand_keywords": false,
+  "probe_common_paths": false,
+  "engines": [
+    "serpapi",
+    "tavily",
+    "gnews",
+    "searx"
+  ],
+  "searx_instances": [
+    "https://searxng.world"
+  ],
+  "india_only": true,
+  "require_topic": true
+}

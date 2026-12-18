@@ -1,0 +1,49 @@
+name: collab-finder
+
+on:
+  workflow_dispatch:      # run it by hand from the Actions tab
+  push:
+    branches: [main]      # run once when the code changes
+  schedule:
+    - cron: "30 3 * * 1"  # every Monday, 9:00am IST
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collab-finder
+  cancel-in-progress: false
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: collab-finder
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the code works
+        run: python run.py --selftest
+
+      - name: Find collaboration targets
+        env:
+          # Optional. Add either key under Settings > Secrets and variables >
+          # Actions if you want real Google results. Both are free plans that
+          # stop working when the monthly allowance runs out; neither can bill you.
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+        run: python run.py
+
+      - name: Save the results
+        run: |
+          git config user.name "collab-finder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A collab-finder/out
+          git diff --cached --quiet || git commit -m "collab-finder results: $(date -u +%Y-%m-%d)"
+          git push
