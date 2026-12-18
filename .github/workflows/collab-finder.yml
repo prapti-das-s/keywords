@@ -44,6 +44,6 @@ jobs:
         run: |
           git config user.name "collab-finder"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A collab-finder/out
+          git add -A out
           git diff --cached --quiet || git commit -m "collab-finder results: $(date -u +%Y-%m-%d)"
           git push
