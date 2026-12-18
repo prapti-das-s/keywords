@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ditto keywords</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   :root{
     --bg:#0f1115; --card:#171a21; --line:#252a34; --text:#e8eaed; --muted:#8b93a1;
@@ -16,7 +17,9 @@
   .wrap{max-width:760px;margin:0 auto;padding:0 16px 70px}
   header{position:sticky;top:0;z-index:5;background:rgba(15,17,21,.94);
     backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 0 10px}
-  h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand .mark{width:26px;height:26px;flex:none;display:block}
+  h1{font-size:19px;margin:0;letter-spacing:-.01em}
   .sub{color:var(--muted);font-size:13px}
   .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;
     margin-top:8px;font-size:13px;color:var(--muted)}
@@ -58,7 +61,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Ditto keywords</h1>
+    <div class="brand"><svg class="mark" viewBox="118 134 308 244" aria-hidden="true"><path d="M 118 256 L 214 146 Q 224 134 240 134 L 400 134 Q 426 134 426 160 L 426 352 Q 426 378 400 378 L 240 378 Q 224 378 214 366 Z" fill="#3B82F6"/><circle cx="236" cy="256" r="20" fill="#0f1115"/><path d="M 300 258 L 326 286 L 388 210" fill="none" stroke="#E8EAED" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Ditto keywords</h1></div>
     <div class="sub" id="sub">loading…</div>
     <div class="bar">
       <span id="count">—</span>
