@@ -9,6 +9,8 @@
   "cache_ttl_hours": 168,
   "footprint_queries": true,
   "expand_keywords": false,
+  "pool_url": "https://keywords-brown.vercel.app/pool.json",
+  "pool_slice": 40,
   "probe_common_paths": false,
   "engines": [
     "serpapi",

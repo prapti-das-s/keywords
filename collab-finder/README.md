@@ -14,19 +14,25 @@ python run.py
 
 That is the whole setup. Python 3.9 or newer is the only requirement.
 
-Results land in `out/latest.csv`, plus a dated copy. A `--selftest` flag checks
-the code offline, with no network, before you trust it:
+Results land in `out/latest.csv`, plus a dated copy, and the page in `docs/` is
+rebuilt from them. A `--selftest` flag checks the code offline, with no network,
+before you trust it:
 
 ```
 python run.py --selftest
-python run.py --limit 5      # try five keywords first
+python run.py --limit 5        # try five keywords first
+python run.py --report-only    # rebuild the page, no searching
 ```
 
 ## What a run does
 
-1. Reads `keywords.csv` (keyword, category, anchor_page_url).
-2. Searches each keyword, plus a few "write for us" / "guest post" footprint
-   queries per category.
+1. Takes the next 40 keywords from the live keyword pool, the same list the
+   keyword page publishes (about 6,500 insurance, banking, investing and tax
+   phrases). Each run starts where the last one stopped, so it works through the
+   pool over time instead of searching the same words every week. If the pool
+   cannot be read, it says so and uses the 28 keywords in `keywords.csv` instead.
+2. Searches each of those keywords, plus a few "write for us" / "guest post"
+   footprint queries per category.
 3. Drops competitors in `blocklist.txt`, platforms (Reddit, Medium, Wikipedia),
    government sites, insurers and aggregators.
 4. Keeps Indian sites that write about money, insurance or health.
@@ -50,6 +56,22 @@ contact email (10) + appeared for more than one query (5).
 
 A `dedicated` hit is worth reading yourself before you pitch: the page tells you
 the word count, the topics they want and whether they charge.
+
+## The page
+
+`docs/index.html` is the same list as a page you can read on your phone: the site,
+the page to pitch, the contact email and the date of the run, with buttons to show
+only sites that have a guest-post page or an email. The workflow rebuilds it after
+every run, so there is nothing to do.
+
+It is served by GitHub Pages at <https://prapti-das-s.github.io/keywords/> once
+Pages is switched on. That is one setting, once:
+
+> **Settings > Pages > Build and deployment > Source: Deploy from a branch >
+> Branch: `main`, folder: `/docs`**, then Save.
+
+The page is public, like this repo and the CSV. It asks search engines not to
+index it, but anyone with the link can read it.
 
 ## What it costs
 
@@ -98,6 +120,10 @@ activity. If a Monday run goes missing, press Run workflow.
 
 `config.json`, in plain English:
 
+- `pool_slice` - how many keywords a run takes from the live pool (default 40).
+  `out/pool_state.json` holds the bookmark of where the next run starts, so it is
+  committed along with the results.
+- `pool_url` - where the pool is. Change it only if the keyword page moves.
 - `max_queries` - how many searches a run may make (default 60). Lower it to stay
   inside a free allowance.
 - `max_domains` - how many sites a run may open (default 150).
@@ -109,6 +135,9 @@ activity. If a Monday run goes missing, press Run workflow.
 - `engines` - order of search sources. Remove one you do not want.
 - `searx_instances` - add another public instance if the default one misbehaves.
 - `cache_ttl_hours` - repeated searches are cached, so re-runs are free.
+
+Two flags are for poking at it by hand: `--pool-offset 200` repeats a slice you
+have already searched, and `--no-pool` searches `keywords.csv` alone.
 
 ## What it does not do
 

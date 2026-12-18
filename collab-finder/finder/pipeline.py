@@ -10,13 +10,18 @@ import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from . import analyze, search, signals
+from . import analyze, pool, report, search, signals
 from .net import Cache
 
 COLLAB_URL_WORDS = ("write-for-us", "write_for_us", "writeforus", "guest-post", "guestpost",
                     "contribute", "submit-guest", "advertise")
 
 CATEGORY_PHRASE = {
+    # The live pool uses these four; the seed file uses the words below them.
+    "insurance": "insurance",
+    "banking": "banking",
+    "investing": "personal finance",
+    "tax": "tax saving",
     "life": "life insurance",
     "health": "health insurance",
     "claims": "insurance claim",
@@ -24,6 +29,8 @@ CATEGORY_PHRASE = {
     "money": "personal finance",
     "general": "insurance",
 }
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CSV_FIELDS = [
     "rank", "domain", "score", "collab", "collab_url", "email", "type",
@@ -58,9 +65,8 @@ def build_queries(keywords, cfg, cache, log):
         seen.add(key)
         queries.append({"q": text, "kind": kind, "keyword": keyword, "category": category})
 
-    for item in keywords:
-        add(item["keyword"], "keyword", item["keyword"], item["category"])
-
+    # Footprints go in first: they find the best hits, so a full keyword slice
+    # must not push them past the query budget.
     if cfg.get("footprint_queries", True):
         categories = sorted({item["category"] for item in keywords})
         for category in categories:
@@ -68,6 +74,9 @@ def build_queries(keywords, cfg, cache, log):
             add('"write for us" %s' % phrase, "footprint", "", category)
             add('"guest post" %s india' % phrase, "footprint", "", category)
             add('%s "submit a guest post"' % phrase, "footprint", "", category)
+
+    for item in keywords:
+        add(item["keyword"], "keyword", item["keyword"], item["category"])
 
     if cfg.get("expand_keywords", False):
         for item in keywords:
@@ -218,6 +227,14 @@ def write_csv(rows, path):
             writer.writerow(row)
 
 
+def repo_relative(path):
+    """A path as it reads from the repo root, so a committed summary makes sense."""
+    try:
+        return os.path.relpath(path, os.path.dirname(HERE))
+    except Exception:
+        return path
+
+
 def run(cfg, args, log=print):
     started = time.time()
     cache = Cache(args.cache_dir, cfg.get("cache_ttl_hours", 168))
@@ -226,12 +243,22 @@ def run(cfg, args, log=print):
     if args.no_cache:
         cache.ttl = 0
 
-    keywords = load_keywords(args.keywords)
-    if getattr(args, "limit", 0):
+    blocklist = analyze.load_blocklist(args.blocklist)
+    log("blocked domains: %d" % len(blocklist))
+
+    seeds = load_keywords(args.keywords)
+    keywords, pool_info = pool.keywords_for_run(seeds, cfg, args, log)
+    if getattr(args, "limit", 0) and len(keywords) > args.limit:
         keywords = keywords[:args.limit]
         log("quick test: using the first %d keywords" % len(keywords))
-    blocklist = analyze.load_blocklist(args.blocklist)
-    log("keywords: %d, blocked domains: %d" % (len(keywords), len(blocklist)))
+        if pool_info.get("status") == "ok":
+            trimmed = pool.summarise(keywords, pool_info.get("total", 0),
+                                     pool_info.get("offset", 0), len(keywords))
+            trimmed["url"] = pool_info.get("url", "")
+            trimmed["picked_at"] = pool_info.get("picked_at", "")
+            pool_info = trimmed
+    log("keywords: %d" % len(keywords))
+
     if keys["serpapi"]:
         log("search: SerpApi key found, real Google India results")
     elif keys["tavily"]:
@@ -252,12 +279,16 @@ def run(cfg, args, log=print):
     stamp = datetime.datetime.now().strftime("%Y-%m-%d")
     out_path = os.path.join(args.out_dir, "collab-finder-%s.csv" % stamp)
     write_csv(rows, out_path)
-    write_csv(rows, os.path.join(args.out_dir, "latest.csv"))
+    latest_path = os.path.join(args.out_dir, "latest.csv")
+    write_csv(rows, latest_path)
 
     summary = {
-        "run_at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "run_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "seconds": round(time.time() - started, 1),
         "keywords": len(keywords),
+        "keywords_source": pool_info.get("status", ""),
+        "keywords_used": [item["keyword"] for item in keywords],
+        "pool": pool_info,
         "queries": len(queries),
         "domains_seen": len(domains),
         "dropped": dropped,
@@ -265,11 +296,28 @@ def run(cfg, args, log=print):
         "engines": stats,
         "with_guest_post_page": sum(1 for r in rows if r["collab"] == "dedicated"),
         "with_collab_mention": sum(1 for r in rows if r["collab"] in ("dedicated", "strong", "medium")),
-        "output": out_path,
+        "output": repo_relative(out_path),
     }
+
+    # The page she reads instead of opening GitHub. A broken page must not lose
+    # the CSV, so a failure is logged and recorded, not raised.
+    page_path = getattr(args, "report", "")
+    if page_path and not getattr(args, "no_report", False):
+        try:
+            report.write_page(rows, summary, page_path, csv_source=latest_path)
+            summary["report"] = {"path": repo_relative(page_path), "status": "ok"}
+            log("wrote the results page: %s" % page_path)
+        except Exception as exc:
+            summary["report"] = {"path": repo_relative(page_path), "status": "error",
+                                 "error": str(exc)}
+            log("could not write the results page: %s" % exc)
+
     os.makedirs(args.out_dir, exist_ok=True)
     with open(os.path.join(args.out_dir, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)
+
+    # Move the bookmark only now, so a run that dies half way repeats its slice.
+    pool.save_state(getattr(args, "pool_state", ""), pool_info)
 
     log("")
     log("done in %.0fs. %d sites scored, %d with a guest-post page, %d mentioning collaborations."

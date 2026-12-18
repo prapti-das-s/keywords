@@ -41,9 +41,12 @@ jobs:
         run: python run.py
 
       - name: Save the results
+        working-directory: .
         run: |
           git config user.name "collab-finder"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A out
+          # results, the keyword-pool bookmark and the page all belong in the repo
+          mkdir -p docs
+          git add -A collab-finder/out docs
           git diff --cached --quiet || git commit -m "collab-finder results: $(date -u +%Y-%m-%d)"
           git push
