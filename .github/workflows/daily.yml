@@ -25,11 +25,14 @@ jobs:
       - name: Mine keywords
         run: python src/main.py run
 
+      - name: Feed the dashboard
+        run: python src/pool_append.py
+
       - name: Commit the updated list
         run: |
           git config user.name "ditto-keyword-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add keywords.csv runs_log.csv data/seen_urls.json
+          git add keywords.csv runs_log.csv data/seen_urls.json dashboard/pool.json
           if git diff --cached --quiet; then
             echo "No changes today."
             exit 0
