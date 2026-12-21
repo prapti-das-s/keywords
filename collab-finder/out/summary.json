@@ -1,0 +1,97 @@
+{
+  "run_at": "2026-12-18T13:26:15+00:00",
+  "seconds": 455.1,
+  "keywords": 40,
+  "keywords_source": "ok",
+  "keywords_used": [
+    "bike insurance in india price",
+    "endowment policy in india",
+    "maternity insurance best in india",
+    "what is dicgc premium",
+    "term insurance in india calculator",
+    "fire insurance policy in india",
+    "is group health insurance good",
+    "best bike insurance in india",
+    "what is money back policy",
+    "imps transfer in india",
+    "loan against property in india",
+    "bank failure in india",
+    "which upi is best in india",
+    "ipo investment in india",
+    "is nps taxable",
+    "gst rebate in india",
+    "emergency fund examples in india",
+    "cyber insurance policy in india",
+    "marine insurance cost in india",
+    "best phone insurance in india",
+    "cyber insurance market in india",
+    "professional indemnity insurance in india",
+    "home insurance in india",
+    "health insurance ombudsman in india",
+    "what is professional.indemnity insurance",
+    "crop insurance scheme in india",
+    "travel insurance in india cost",
+    "bank locker charges in india",
+    "first account aggregator in india",
+    "net banking in india post",
+    "how do i calculate emi",
+    "is silver investment worth it",
+    "mutual fund in india calculator",
+    "highest nifty 50 in india",
+    "invits available in india",
+    "tax audit in india",
+    "emergency fund planning in india",
+    "travel insurance in india",
+    "health insurance in india",
+    "best mediclaim policy in india"
+  ],
+  "pool": {
+    "status": "ok",
+    "total": 6474,
+    "offset": 40,
+    "size": 40,
+    "next_offset": 80,
+    "first_keyword": "bike insurance in india price",
+    "last_keyword": "best mediclaim policy in india",
+    "categories": {
+      "insurance": 22,
+      "banking": 8,
+      "investing": 6,
+      "tax": 4
+    },
+    "url": "https://keywords-brown.vercel.app/pool.json",
+    "picked_at": "2026-12-18T13:18:41+00:00"
+  },
+  "queries": 56,
+  "domains_seen": 652,
+  "dropped": {
+    "not-india": 357,
+    "off-topic": 79,
+    "government": 2,
+    "forum": 2,
+    "blocklist": 13,
+    "insurer-or-aggregator": 4
+  },
+  "sites_checked": 150,
+  "engines": {
+    "searx": {
+      "queries": 30,
+      "results": 529,
+      "errors": 0,
+      "last_error": ""
+    },
+    "gnews": {
+      "queries": 40,
+      "results": 3285,
+      "errors": 0,
+      "last_error": ""
+    }
+  },
+  "with_guest_post_page": 5,
+  "with_collab_mention": 34,
+  "output": "collab-finder/out/collab-finder-2026-12-18.csv",
+  "report": {
+    "path": "docs/index.html",
+    "status": "ok"
+  }
+}
