@@ -37,6 +37,9 @@
     border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:var(--card)}
   li:hover{border-color:#3d4557}
   li.used{opacity:.45}
+  li{display:block}
+  li .top{display:flex;align-items:flex-start;gap:10px}
+  li .top label{flex:1}
   li.used .kw{text-decoration:line-through}
   label{display:flex;gap:10px;align-items:flex-start;flex:1;cursor:pointer}
   input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;
@@ -52,6 +55,22 @@
   .tag.f{color:var(--f);border-color:#3b2f57}
   .tag.t{color:var(--t);border-color:#1d3b4a}
   .foot{color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
+
+  .op{display:block;width:100%;text-align:left;margin:7px 0 0;padding:7px 9px;
+    border:1px dashed #33405a;background:#141a26;color:#9fb3d1;border-radius:8px;
+    font-size:11.5px;line-height:1.45;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    }
+  .op:active{transform:translateY(1px)}
+  .op .s{color:#5f6f8a}
+  .filters{display:none;margin-top:10px;padding:10px;border:1px solid var(--line);
+    border-radius:10px;background:var(--card)}
+  .filters.open{display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:11px;padding:5px 8px;border-radius:20px;border:1px solid var(--line);
+    background:#1e2330;color:#9fb3d1;font-family:ui-monospace,Menlo,monospace}
+  .fnote{color:var(--muted);font-size:11.5px;line-height:1.5}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .hbtns button.primary{background:#1d3a63;border-color:#2a5a9e;color:#dbe9ff}
   .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(8px);
     background:#1e2330;border:1px solid var(--line);color:var(--text);padding:10px 16px;
     border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;max-width:80vw}
@@ -65,7 +84,15 @@
     <div class="sub" id="sub">loading…</div>
     <div class="bar">
       <span id="count">—</span>
-      <button id="jump" type="button">Newest ↓</button>
+      <span class="hbtns">
+        <button id="fbtn" type="button">Filters · 20</button>
+        <button id="jump" type="button">Newest ↓</button>
+      </span>
+    </div>
+    <div class="filters" id="filters">
+      <div class="fnote">Paste this at the end of any search to push Ditto's competitors out and leave the blogs. Tap a chip to copy just that one.</div>
+      <div class="hbtns"><button class="primary" id="cpall" type="button">Copy all 20 filters</button></div>
+      <div class="chips" id="chips"></div>
     </div>
   </header>
 
@@ -84,6 +111,14 @@ const EPOCH = Date.parse("2026-12-18T18:00:00+05:30");   // batch 1 lands at thi
 const TZ = "Asia/Kolkata";
 const NAMES = { i: "insurance", b: "banking", f: "investing", t: "tax & money" };
 const STORE = "ditto.used.v1";
+// Ditto's top 20 competitors by organic visibility. Excluding them is what turns a keyword
+// search from a wall of insurer and aggregator pages into the blogs we can actually pitch.
+const EXCL = ["nyvo.in","beshak.org","policyx.com","oneassure.in","insurancedekho.com","hdfcergo.com",
+  "licindia.in","policybazaar.com","mahindrainsurancebrokers.com","tataaia.com","nivabupa.com",
+  "starhealth.in","tataaig.com","hdfclife.com","axismaxlife.com","sbilife.co.in","careinsurance.com",
+  "manipalcigna.com","icicilombard.com","sbigeneral.in"];
+const EXCL_STR = EXCL.map(d => "-site:" + d).join(" ");
+const opFor = k => k + " " + EXCL_STR;
 
 let KEYS = [], CATS = [], used = {}, shown = 0;
 
@@ -137,11 +172,15 @@ function sectionHTML(h){
     const k = KEYS[start + i];
     if (k === undefined) break;
     const c = CATS[start + i] || "t";
+    const safe = k.replace(/</g, "&lt;");
     items.push(
       '<li data-k="' + k.replace(/"/g, "&quot;") + '"' + (used[k] ? ' class="used"' : "") + '>' +
-        '<label><input type="checkbox"' + (used[k] ? " checked" : "") + '>' +
-        '<span class="kw">' + k.replace(/</g, "&lt;") + '</span></label>' +
-        '<span class="tag ' + c + '">' + (NAMES[c] || c) + '</span>' +
+        '<div class="top"><label><input type="checkbox"' + (used[k] ? " checked" : "") + '>' +
+        '<span class="kw">' + safe + '</span></label>' +
+        '<span class="tag ' + c + '">' + (NAMES[c] || c) + '</span></div>' +
+        '<button class="op" type="button" data-op="1" title="Copy with all 20 filters"><span>' + safe +
+        '</span> <span class="s">-site:' + EXCL[0] + ' -site:' + EXCL[1] + ' +' + (EXCL.length - 2) +
+        ' more</span></button>' +
       '</li>');
   }
   const from = EPOCH + h * 3600000;
@@ -188,17 +227,32 @@ document.getElementById("list").addEventListener("change", e => {
 });
 
 document.getElementById("list").addEventListener("click", e => {
+  const op = e.target.closest(".op");
+  if (op){
+    const k = op.closest("li").dataset.k;
+    copy(opFor(k), "Copied with filters");
+    return;
+  }
   const btn = e.target.closest(".cp");
   if (btn){
     const sec = btn.closest("section");
-    const ks = [...sec.querySelectorAll("li")].map(li => li.dataset.k);
-    copy(ks.join("\n"), "Copied " + ks.length);
+    const ks = [...sec.querySelectorAll("li")].map(li => opFor(li.dataset.k));
+    copy(ks.join("\n"), "Copied " + ks.length + " with filters");
     return;
   }
   if (e.target.closest("input")) return;
   const li = e.target.closest("li");
   if (li) copy(li.dataset.k, "Copied");
 });
+
+const chipsEl = document.getElementById("chips");
+chipsEl.innerHTML = EXCL.map(d => '<button class="chip" type="button" data-d="' + d + '">-site:' + d + '</button>').join("");
+chipsEl.addEventListener("click", e => {
+  const c = e.target.closest(".chip");
+  if (c) copy("-site:" + c.dataset.d, "Copied -site:" + c.dataset.d);
+});
+document.getElementById("fbtn").onclick = () => document.getElementById("filters").classList.toggle("open");
+document.getElementById("cpall").onclick = () => copy(EXCL_STR, "Copied all 20 filters");
 
 document.getElementById("jump").onclick = () => {
   window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });

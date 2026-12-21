@@ -76,6 +76,21 @@ GENERIC_WORDS = {
     "explained", "everything", "complete", "details", "information", "here", "know",
 }
 
+# A bank operation, not a question anyone writes an article about. Keywords of this shape land on
+# help pages and calculators, which never take a guest post, so they waste a run slot. Measured on
+# the 21 Dec run: specialist insurance topics returned pitchable sites (crop insurance 3 of 4,
+# tax audit 3 of 5, mediclaim 3 of 6) while calculator and process queries returned none.
+DEAD = re.compile(r"\b(kyc|login|log in|sign in|sign up|download|upload|customer care|customer service|"
+                  r"toll free|tollfree|helpline|contact number|phone number|"
+                  r"status|apply online|application form|form|forms|registration|register|"
+                  r"branch|branches|ifsc|micr|portal|mobile app|net banking|internet banking|"
+                  r"calculator|calculators|emi calculator|"
+                  r"list of|near me|timings|procedure|documents required|"
+                  r"step by step|open account|open an account|"
+                  r"grievance|refund status|tracking|activate|activation|"
+                  r"otp|password|pin|balance check|mini statement|passbook|"
+                  r"customer id|user id|missed call|head office|corporate office)\b")
+
 def phrase_ok(p):
     """A usable long-tail phrase: 3-6 words, no stopword edges, not a head term, not brand or boilerplate."""
     ws = p.split()
@@ -94,5 +109,7 @@ def phrase_ok(p):
     if sum(1 for w in ws if w in STOP) >= len(ws) - 1:
         return False
     if sum(1 for w in ws if w in GENERIC_WORDS) >= 2:
+        return False
+    if DEAD.search(p):
         return False
     return True
